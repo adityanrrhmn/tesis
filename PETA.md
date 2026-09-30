@@ -7,6 +7,7 @@
 
 | Butuh | Lokasi persis |
 |---|---|
+| **Naskah jadi untuk dibaca Aditya (ANTI-PDF!)** | `00 - Naskah Final (DOCX)/Proposal.docx` & `Tesis.docx` — HANYA 2 file ini, format DOCX (Aditya anti-PDF). Regenerasi via Pandoc setiap kali sumber .tex berubah. Aditya mereview di sini; Claude mengedit sumbernya di `01 - Naskah/...` |
 | Menulis/merevisi BAB **tesis** | `01 - Naskah/Tesis (LaTeX MKA)/Contents/BAB_1.tex` … `BAB_7.tex` |
 | Menulis/merevisi BAB **proposal** | `01 - Naskah/Proposal (LaTeX MKA)/Contents/BAB_1.tex` … `BAB_5.tex` (BAB_6/7 di folder ini = sisa template, TIDAK dipakai) |
 | Abstrak | `Contents/Abstrak_ID.tex` & `Contents/Abstract_EN.tex` (per proyek naskah) |
@@ -37,9 +38,10 @@
 ## Fakta yang sering dibutuhkan (jangan cari ulang)
 
 - **Topik:** Optimasi Akurasi *Local Small Language Model* — *Fine-Tuning* LoRA + *Re-Ranked RAG* — *AI Agent Workflow Automation*. Penulis: Aditya Nurrohman, S2 MKA DIKE FMIPA UGM.
-- **Proposal = 5 bab** (I Pendahuluan · II Tinjauan Pustaka · III Dasar Teori · IV Metodologi · V Jadwal) — status: LENGKAP, disetujui lanjut (notula `05 - Bimbingan/2026-06 Bimbingan - Persetujuan Lanjut Proposal.md`).
+- **Proposal = 5 bab** (I Pendahuluan · II Tinjauan Pustaka · III Dasar Teori · IV Metodologi · V Jadwal) — status: **draf lengkap, BELUM disetujui/diseminarkan**. Yang disetujui pembimbing = topik penelitian, untuk lanjut ke penyusunan proposal (notula `05 - Bimbingan/2026-06 Bimbingan - Persetujuan Lanjut Proposal.md`). Target berikutnya: seminar proposal.
 - **Tesis = 7 bab** (I Pendahuluan · II Tinjauan Pustaka · III Dasar Teori · IV Metodologi · V Implementasi Sistem · VI Hasil & Pembahasan · VII Penutup) — fokus kerja saat ini.
 - **Sitasi:** natbib `\citep`/`\citet`, APA-7. Kunci HARUS sudah ada di `referensi.bib` proyek ybs; verifikasi eksistensi paper sebelum menambah entri (agen `auditor-sitasi` / `pencari-literatur`).
+- **Model final (BAB_4 proposal, 2026-07-05):** utama **Qwen3-4B-Instruct-2507** (`qwen2025qwen3`); pembanding Phi-4-mini (`abouelenin2025phi4mini`) & Llama-3.2-3B (`grattafiori2024llama3`). Semua 43 entri bib punya PDF di `02 - Literatur/PDF/<key>.pdf`.
 - **Objek per bab:** Tabel (1.1), Gambar (1.1), Persamaan (1.1); algoritma `algorithm`+`algorithmic`; kode `lstlisting`.
 
 ## Anti-pola (pemborosan konteks — hindari)

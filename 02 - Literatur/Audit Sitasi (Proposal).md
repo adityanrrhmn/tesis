@@ -57,6 +57,17 @@ Seluruh 13 paper yang dirujuk di PPT **terbukti NYATA** (tidak ada yang dikarang
 - **4 paper gap NON-MDPI** dipakai untuk memperkuat G1/G2: TinyAgent (#36), Flow (#37), LEGOMem (#38), QuIM-RAG/Saha (#31).
 - Paper gap "Luo dkk. (2026)" ternyata MDPI (*Processes*) → tidak dipakai.
 
+## Addendum 2026-07-05 — Penetapan model dasar (BAB IV)
+Tiga entri ditambahkan saat mengisi TODO "tetapkan model final" di BAB_4. Ketiganya diverifikasi via **API resmi arXiv** (judul + penulis + tanggal terbit dicocokkan sebelum entri ditulis):
+
+| # | Key sitasi | Penulis (Tahun) | Venue | DOI / arXiv | Status |
+|---|---|---|---|---|---|
+| 40 | qwen2025qwen3 | Yang dkk. (2025) | arXiv (tech report) | arXiv:2505.09388 | ✅ |
+| 41 | abouelenin2025phi4mini | Abouelenin dkk. (2025) | arXiv (tech report) | arXiv:2503.01743 | ✅ |
+| 42 | grattafiori2024llama3 | Grattafiori dkk. (2024) | arXiv (tech report) | arXiv:2407.21783 | ✅ |
+
+Audit ulang otomatis 2026-07-05: **42 kunci dipakai, 43 entri bib, 0 sitasi menggantung** (1 entri yatim: `pradeep2023rankzephyr` — disimpan sebagai cadangan pembahasan re-ranker). **Seluruh 43 entri kini memiliki PDF lokal** di `02 - Literatur/PDF/` (13 ACL Anthology, 30 arXiv; untuk 8 paper berbayar dipakai pracetak arXiv yang sah — lihat [[Daftar Referensi & PDF]]).
+
 ## Catatan verifikasi
 - **Tidak ada penerbit MDPI / jurnal predator.** Venue = konferensi top AI (NeurIPS, ICLR, ACL, EMNLP, EACL, AAAI, UIST) & jurnal Q1/Q2 Scopus (TACL, Nature Machine Intelligence, ACM TIST, Frontiers of Computer Science).
 - Status indeks **Scopus** untuk jurnal sebaiknya dikonfirmasi final via SJR/Scopus sebelum sidang.
