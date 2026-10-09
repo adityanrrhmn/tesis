@@ -1,101 +1,192 @@
-Bab ini menjelaskan metodologi penelitian, mencakup deskripsi umum dan variabel penelitian, akuisisi data, rancangan model yang diusulkan, serta rancangan pengujian. Penelitian ini bersifat eksperimental kuantitatif dengan pendekatan pengembangan dan evaluasi sistem.
+Bab ini menguraikan rancangan eksperimen untuk mengukur kontribusi \gls{lora}, \gls{rag}, dan \gls{reranking} terhadap keberhasilan alur kerja agen lokal. Seluruh ukuran data, nilai hiperparameter, dan batas sumber daya pada bab ini merupakan \textbf{rencana awal untuk dibahas dalam bimbingan}, bukan data yang telah tersedia atau hasil eksperimen. Pemilihan akhir domain, model, dan perangkat dilakukan setelah pemeriksaan kelayakan; tidak diasumsikan telah disetujui pembimbing.
 
 \section{Deskripsi Umum Penelitian}
-Penelitian ini bertujuan mengoptimalkan akurasi \gls{slm} lokal untuk \gls{ai} \textit{agent workflow automation} melalui kombinasi \gls{finetuning} \gls{lora} dan \gls{rag} ber-\gls{reranking}. Alur penelitian terdiri atas lima tahap: (1) penyiapan data dan model dasar; (2) penerapan \gls{finetuning} \gls{lora}; (3) pembangunan \textit{pipeline} \gls{rag} dengan \gls{reranking}; (4) integrasi ke dalam alur kerja agen dan eksperimen ablasi; serta (5) evaluasi dan analisis.
+Penelitian menggunakan pendekatan eksperimental kuantitatif dengan desain faktorial $2\times3$. Faktor pertama adalah adaptasi \gls{lora}, dengan taraf tanpa dan dengan adaptasi. Faktor kedua adalah akses konteks, dengan taraf tanpa \textit{retrieval}, \textit{dense retrieval}, dan \textit{dense retrieval} disertai \gls{reranking}. Variabel terikat utama adalah \textit{Task Completion Rate} (TCR), yaitu proporsi episode yang memenuhi seluruh kondisi keberhasilan alur kerja. Metrik jawaban, pengambilan dokumen, kesalahan tindakan, dan efisiensi menjadi ukuran pendukung. Adaptasi \gls{lora} mengacu pada \citet{hu2022lora}, sedangkan pemanfaatan pengetahuan eksternal saat inferensi mengacu pada prinsip \gls{rag} \citep{lewis2020rag}.
 
-Variabel penelitian dirumuskan sebagai berikut:
-\begin{itemize}
-    \item \textbf{Variabel bebas pertama ($X_1$): \gls{finetuning} \gls{lora}}, yaitu adaptasi model dasar ke domain/tugas menggunakan \gls{lora} \citep{hu2022lora}.
-    \item \textbf{Variabel bebas kedua ($X_2$): \gls{rag} ber-\gls{reranking}}, yaitu augmentasi pengetahuan eksternal yang relevansinya ditingkatkan melalui tahap \gls{reranking} \citep{lewis2020rag, sun2023rankgpt}.
-    \item \textbf{Variabel terikat ($Y$): akurasi}, yaitu ketepatan keluaran model pada tugas otomatisasi alur kerja agen, yang diukur dengan sejumlah metrik (Sub Bab Rancangan Pengujian).
-\end{itemize}
+Alur penelitian meliputi penetapan domain dan aturan tugas, kurasi data, pembangunan lingkungan uji, uji pendahuluan, pembekuan protokol, pelatihan dan evaluasi enam kondisi, serta analisis. Pembekuan protokol mencakup versi data dan model, pemisahan data, penilai otomatis, hiperparameter, perbandingan utama, dan anggaran eksekusi sebelum himpunan uji digunakan.
 
-\section{Akuisisi Data}
-Data yang digunakan meliputi tiga komponen:
+\subsection{Usulan Domain dan Batas Generalisasi}
+Domain yang diajukan untuk bimbingan adalah \textbf{layanan dukungan teknis perangkat lunak berbasis dokumentasi}. Agen menerima permintaan, memeriksa versi perangkat lunak, mengklasifikasikan kebutuhan, menggunakan bukti dokumentasi bila tersedia, dan menyimpan draf catatan layanan dengan status/rute tindak lanjut pada lingkungan lokal melalui n8n. Opsi publik yang konkret adalah dokumentasi resmi Python: sumber, versi, dan lisensinya dapat dicatat, dan halaman lisensi resminya menyatakan bahwa dokumentasi berada di bawah PSF License Version 2.\footnote{Sumber primer: \url{https://docs.python.org/3/license.html}, diakses 8 Oktober 2026. Versi dokumentasi yang digunakan harus dibekukan pada saat akuisisi.} Pemilihan Python ini merupakan usulan implementasi, bukan keputusan domain yang telah disahkan. Kategori permintaan dan aturan routing disusun sebagai aturan tolok ukur yang transparan, bukan diklaim sebagai prosedur resmi layanan Python.
+
+Instruksi tolok ukur akan disusun dan dianotasi manusia berdasarkan sumber yang dapat ditelusuri. Instruksi tersebut harus dilabeli sebagai tugas evaluasi yang diturunkan dari dokumentasi, bukan tiket pelanggan atau kejadian operasional nyata. Tidak ada data eksperimen maupun catatan layanan buatan yang diperlakukan sebagai observasi lapangan. Penggunaan tiket organisasi merupakan alternatif apabila sumber nyata, izin akses, dan aturan penghilangan identitas tersedia. Peralihan domain dilakukan sebelum pembekuan data dan harus mempertahankan enam kondisi eksperimen yang sama. Penggunaan data sintetis otomatis bukan bagian dari rancangan inti dan memerlukan keputusan tersendiri.
+
+Usulan awal membatasi satu domain, satu bahasa evaluasi, satu model utama, dan alur kerja pendek. Bahasa Inggris diajukan apabila menggunakan dokumentasi Python berbahasa Inggris; evaluasi Bahasa Indonesia memerlukan adaptasi instruksi dan validasi penutur yang diputuskan sebelum akuisisi. Hasil pada satu bahasa dan domain tidak digunakan untuk mengklaim keunggulan pada seluruh layanan organisasi, bahasa, atau model.
+
+\subsection{Unit Tugas dan Lingkungan Eksekusi}
+Satu unit observasi adalah satu \textbf{episode tugas}, yang memuat instruksi, keadaan awal, daftar \textit{tool} beserta skema argumennya, batas tindakan, kondisi akhir yang diharapkan, dan sumber bukti. Usulan antarmuka \textit{tool} meliputi membaca metadata permintaan dan versi, menyimpan draf terstruktur, menetapkan rute/status tinjauan, dan mengakhiri tugas. Alat tersebut bekerja pada basis data lokal yang dikembalikan ke keadaan awal sebelum setiap episode. Metadata permintaan tidak memuat jawaban rujukan atau isi korpus pengetahuan secara tersembunyi. Akses isi dokumen hanya melalui jalur \textit{retrieval} yang sedang diuji. Aturan kategori dan routing disediakan sama kepada seluruh kondisi sebagai bagian spesifikasi tugas. Katalog ringkas identitas, judul, versi, dan URL sumber juga disediakan sama pada seluruh kondisi, tanpa isi, skor relevansi, atau penandaan sumber jawaban. Dengan demikian, kondisi tanpa RAG tidak gagal hanya karena tidak pernah diberi akses ke ruang identitas sumber yang sah.
+
+Tugas mencakup pengolahan prosedural berdasarkan metadata yang tersedia, pencatatan jawaban berbukti untuk versi yang tepat, pengisian beberapa bidang berdasarkan lebih dari satu bukti, dan eskalasi ketika informasi tidak cukup atau tindakan tidak diizinkan. Tugas diberi label kebutuhan pengetahuan eksternal dan tingkat kesulitan sebelum pengujian; komposisinya dibekukan berdasarkan data yang lolos kurasi. Keluaran wajib berupa catatan terstruktur dengan identitas permintaan, versi, kategori, nilai bidang yang diminta, rute, dan status akhir; identitas sumber wajib untuk tugas yang mensyaratkan jawaban berbukti. Jika tugas meminta nilai faktual, rujukannya harus dapat ditelusuri ke dokumen; jika tugas membutuhkan eskalasi, kondisi akhir yang benar adalah status/rute eskalasi dan tidak adanya perubahan terlarang. Urutan pemanggilan alat yang berbeda tetap dapat diterima selama semua prasyarat dan kondisi akhir terpenuhi. TCR juga dilaporkan terpisah untuk tugas prosedural dan tugas yang membutuhkan pengetahuan eksternal: selisih RAG terhadap tanpa RAG mencakup manfaat akses pengetahuan, bukan semata perubahan kemampuan penalaran.
+
+Lingkungan ini menguji \textit{workflow} yang dapat dieksekusi, tetapi tidak diperlakukan sebagai penerapan produksi. Penelitian tidak mengirim balasan kepada pelanggan, mengubah sistem organisasi, atau menjalankan transaksi eksternal. n8n berfungsi sebagai orkestrator dan pencatat jejak, bukan variabel perlakuan.
+
+\section{Akuisisi, Anotasi, dan Pemisahan Data}
+\subsection{Peran Data yang Dibedakan}
+Empat artefak data disusun secara terpisah agar data latih, pengetahuan yang dapat dicari, dan kunci evaluasi tidak tercampur.
 \begin{enumerate}
-    \item \textbf{Model dasar (\textit{base} \gls{slm}):} \gls{slm} terbuka yang dapat dijalankan lokal, dengan kandidat antara lain Phi-3-mini \citep{abdin2024phi3}, Qwen2.5 berukuran kecil \citep{qwen2024qwen25}, atau TinyLlama \citep{zhang2024tinyllama}. % TODO (Aditya): tetapkan model final beserta alasannya.
-    \item \textbf{Data \gls{finetuning}:} data instruksi sebagai basis adaptasi, mengacu pada dataset instruksi Alpaca\footnote{\url{https://huggingface.co/datasets/tatsu-lab/alpaca}} sebagai titik awal, yang selanjutnya dilengkapi/diadaptasi dengan data instruksi spesifik tugas agen (mis. pemanggilan \textit{tool} dan penalaran prosedural). % TODO: tetapkan komposisi & jumlah sampel data domain.
-    \item \textbf{Basis pengetahuan \gls{rag}:} korpus dokumen domain yang diindeks sebagai basis \textit{retrieval}. % TODO: tetapkan korpus domain.
+    \item \textbf{Korpus pengetahuan:} dokumen sumber yang sah digunakan, beserta URL, versi, tanggal pengambilan, lisensi, identitas dokumen, dan \textit{hash}. Korpus hanya memuat bahan yang memang dapat diakses agen, bukan instruksi uji, jawaban rujukan, atau jejak solusi uji.
+    \item \textbf{Data adaptasi agen:} instruksi dan jejak tindakan yang valid, meliputi pemilihan alat, argumen, observasi, serta keluaran akhir. Jejak dikurasi dari tugas latih dan dieksekusi ulang di lingkungan lokal. Fokus adaptasi adalah perilaku pemanggilan alat dan pemanfaatan bukti. Data tanpa bukti cukup diberi target eskalasi, bukan jawaban faktual yang tidak tersedia bagi model.
+    \item \textbf{Himpunan tugas evaluasi:} instruksi episode, keadaan awal, kendala tindakan, dan pemeriksa kondisi akhir. Label dan jejak rujukan disimpan terpisah dari layanan model, indeks pencarian, serta \textit{prompt} inferensi.
+    \item \textbf{Anotasi bukti dan jawaban:} pasangan kueri--dokumen relevan untuk evaluasi \textit{retrieval}, nilai bidang/jawaban yang dapat diterima, dan bukti pendukung. Anotasi ini dipakai penilai, bukan dimasukkan ke indeks sebagai pasangan pertanyaan--jawaban uji.
 \end{enumerate}
-Data dibagi menjadi himpunan latih, validasi, dan uji dengan proporsi yang ditetapkan secara konsisten, dan seluruh praproses (pembersihan, tokenisasi, penyusunan \textit{prompt}) didokumentasikan agar reprodusibel. Rencana komposisi data latih diilustrasikan pada Gambar \ref{fig:komposisi-data}.
 
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}
-    \pie[radius=2, text=legend, color={gray!30, gray!60}]{70/Data instruksi umum (Alpaca), 30/Data domain agen}
-    \end{tikzpicture}
-    \caption{Rencana komposisi data latih (ilustratif; proporsi final disesuaikan saat pelaksanaan).}
-    \label{fig:komposisi-data}
-    % TODO (Aditya): tetapkan proporsi final data latih.
-\end{figure}
+Alpaca, yang tercantum pada rancangan awal, merupakan data demonstrasi mengikuti instruksi.\footnote{Sumber primer pengembang: \url{https://crfm.stanford.edu/2023/03/13/alpaca.html}, diakses 8 Oktober 2026.} Alpaca tidak dijadikan tolok ukur keberhasilan alur kerja karena rancangan ini memerlukan keadaan awal, skema alat, dan kondisi akhir yang dapat diverifikasi. Penggunaannya sebagai suplemen pelatihan hanya dipertimbangkan setelah pemeriksaan lisensi, kesesuaian bahasa, kualitas, dan duplikasi; jika digunakan, komposisinya dikunci dan dilaporkan sebagai bagian perlakuan \gls{lora}. Proporsi tertentu, termasuk komposisi 70:30 pada draf awal, tidak diasumsikan telah memiliki dasar empiris. Kurasi data \textit{function-calling} yang spesifik tugas memiliki contoh pada TinyAgent \citep{erdogan2024tinyagent}, tetapi hasil penelitian tersebut bukan jaminan mutu data penelitian ini.
 
-\subsection{Justifikasi Penyusunan Dataset Mandiri}
-Sebagian data instruksi pada penelitian ini disusun secara mandiri, yaitu dibangun atau disintesis sesuai kebutuhan tugas agen. Pendekatan ini merupakan praktik yang mapan dan diterima dalam penyetelan instruksi (\textit{instruction tuning}) model bahasa. \citet{wang2023selfinstruct} melalui kerangka Self-Instruct menunjukkan bahwa data instruksi yang dibangkitkan sendiri (\textit{bootstrapping} dari model) dapat melatih model hingga setara dengan model yang dilatih pada data anotasi manusia, sehingga menjadi metode penyelarasan yang nyaris bebas anotasi manual. Dataset Alpaca yang dijadikan basis pada penelitian ini pun dibangun mengikuti prinsip Self-Instruct. Lebih lanjut, \gls{slm} mutakhir seperti Phi-3 dilatih dengan porsi data sintetis berkualitas \citep{abdin2024phi3}, sementara TinyAgent secara khusus mengkurasi dataset \textit{function-calling} sendiri untuk agen \gls{slm} \citep{erdogan2024tinyagent}. Dengan demikian, penyusunan dataset secara mandiri memiliki landasan metodologis yang kuat untuk kasus penelitian ini, sepanjang proses pembangkitan, penyaringan, dan validasi data didokumentasikan secara transparan demi menjaga kualitas dan reprodusibilitas.
+\subsection{Kurasi dan Kendali Kebocoran}
+Data dikelompokkan berdasarkan dokumen asal, kasus, entitas, dan templat instruksi yang merupakan turunan dekat. Templat turunan dekat berarti pola kasus dengan muatan semantik yang sama, bukan skema keluaran umum yang memang berlaku pada semua tugas. Versi atau salinan dokumen yang membahas kasus yang sama tetap satu kelompok. Semua parafrasa, terjemahan, dan variasi dari satu kelompok ditempatkan pada bagian yang sama. Bila dua kelompok saling terhubung oleh sumber atau kasus duplikat, keduanya digabung sebelum pemisahan. Pengacakan baris setelah membuat parafrasa tidak digunakan karena dapat menempatkan tugas yang hampir sama pada data latih dan uji.
 
-\section{Rancangan Model}
-Sistem yang diusulkan terdiri atas dua jalur optimasi yang saling melengkapi. Pertama, model dasar diadaptasi ke domain melalui \gls{finetuning} \gls{lora} \citep{hu2022lora}, bila perlu dengan kuantisasi mengikuti skema QLoRA untuk menghemat memori \citep{dettmers2023qlora}; implementasi pelatihan memanfaatkan perkakas \gls{finetuning} yang telah mapan \citep{zheng2024llamafactory}. Kedua, pada tahap inferensi, model di-augmentasi dengan \gls{rag} \citep{lewis2020rag, gao2023ragsurvey} yang dilengkapi tahap \gls{reranking} untuk memastikan konteks paling relevan diberikan kepada model, mengingat keterbatasan pemanfaatan konteks panjang pada model kecil \citep{liu2024lostmiddle}. Mekanisme \gls{reranking} yang dibandingkan mencakup pendekatan \textit{re-ranker} terlatih \citep{ren2021rocketqav2} dan pendekatan berbasis model bahasa \textit{listwise} \citep{sun2023rankgpt}. Hasil \gls{slm} teroptimasi tersebut difungsikan sebagai mesin penalaran agen yang dijalankan pada platform otomatisasi alur kerja \textbf{n8n}\footnote{\url{https://n8n.io}}, sehingga keluaran model langsung diuji dalam konteks \textit{workflow automation} yang nyata. Garis besar alur inferensi diuraikan pada \textit{pseudocode} \ref{alg:pipeline}.
+Usulan anggaran awal adalah 600 episode latih, 120 validasi, dan 240 uji, ditambah sekitar 30 episode uji pendahuluan yang dikeluarkan dari uji akhir. Angka tersebut merupakan target kurasi, bukan klaim ketersediaan atau kecukupan daya statistik. Penempatan kelompok didahulukan daripada memenuhi jumlah tepat; jumlah akhir episode dan kelompok independen dilaporkan apa adanya. Jika korpus tidak mendukung jumlah tersebut tanpa duplikasi atau fabrikasi, cakupan dan target jumlah direvisi sebelum pembekuan protokol.
+
+Untuk mencegah hafalan fakta uji melalui adaptasi, isi dokumen sumber kelompok uji beserta turunannya tidak digunakan dalam data \gls{finetuning}. Pengambilan konteks untuk menyusun jejak latih dibatasi pada dokumen latih; konteks hasil pencarian diaudit agar dokumen validasi/uji tidak ikut masuk melalui jalur ini. Penyetelan menggunakan indeks dokumen latih dan validasi. Pada evaluasi akhir, dokumen sumber uji boleh ada dalam indeks: akses ke dokumen tersebut merupakan kemampuan yang memang diuji oleh \gls{rag}. Indeks akhir gabungan latih, validasi, dan uji dibangun dari dokumen sumber saja dan dibekukan sebelum pengujian; soal, label relevansi, jawaban, dan jejak uji tidak boleh masuk. Pergantian cakupan indeks beserta jumlah pengalih relevansi dilaporkan. Pembedaan ini mencegah salah kaprah bahwa tersedianya dokumen pengetahuan uji dalam indeks selalu merupakan kebocoran. Duplikasi persis diperiksa dengan \textit{hash}, sedangkan kemiripan dekat diperiksa melalui pencarian kemiripan teks dan audit manual dengan ambang yang ditetapkan pada data pengembangan.
+
+Seluruh episode harus memiliki bukti asal, pemeriksa keberhasilan yang dapat dijalankan, dan keputusan penerimaan atau penolakan yang terdokumentasi. Jawaban yang ambigu diberi himpunan nilai yang dapat diterima atau dikeluarkan sebelum evaluasi. Penelaah kedua memeriksa seluruh label uji dan sedikitnya 20\% label latih/validasi yang dipilih berstrata; perselisihan diselesaikan sebelum pembekuan. Ketersediaan penelaah merupakan syarat pelaksanaan, bukan diasumsikan telah terpenuhi. Jejak hasil model tidak digunakan untuk mengubah kunci uji setelah kondisi eksperimen diketahui.
+
+\section{Rancangan Model dan Sistem}
+\subsection{Model Utama dan Adaptasi}
+Usulan model awal adalah \texttt{Qwen/Qwen2.5-1.5B-Instruct}, yang disediakan melalui kartu model resmi pengembang.\footnote{\url{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}, diakses 8 Oktober 2026. Nama \textit{checkpoint} merupakan kandidat, bukan pernyataan bahwa model telah diunduh atau diuji.} Pemilihan akhir bergantung pada dukungan bahasa tugas, kompatibilitas pemanggilan alat, lisensi, serta hasil uji memori pada perangkat yang tersedia. Semua kondisi menggunakan \textit{checkpoint} dan tokenizer dasar yang sama. Perbandingan banyak keluarga model ditempatkan sebagai perluasan, bukan persyaratan eksperimen inti.
+
+Bobot dasar dibekukan dan hanya adapter \gls{lora} dilatih. Jika memori memerlukan QLoRA, keputusan tersebut dibuat pada uji pendahuluan berdasarkan prinsip pelatihan melalui bobot dasar terkuantisasi \citep{dettmers2023qlora}; format bobot dan kuantisasi inferensi disamakan pada keenam kondisi. Adapter yang sama digunakan untuk ketiga taraf \textit{retrieval} pada setiap \textit{seed}, sehingga perubahan cara mengambil dokumen tidak disertai pelatihan model baru. Data latih mencakup penggunaan alat dengan bukti yang tersedia serta perilaku eskalasi ketika bukti tidak mencukupi; pola penyajian konteks dan proporsinya dibekukan. Status adapter digabung ke bobot atau dimuat terpisah dicatat; tidak diasumsikan bahwa penggunaan adapter selalu tanpa tambahan latensi.
+
+Pencarian awal dibatasi pada empat kombinasi $r\in\{8,16\}$ dan \textit{learning rate} $\{10^{-4},2\times10^{-4}\}$, dengan faktor penskalaan $\alpha=2r$, maksimum tiga \textit{epoch}, dan pemilihan \textit{checkpoint} berdasarkan validasi. Modul sasaran dan \textit{batch size} ditetapkan setelah pemeriksaan arsitektur serta memori. Ini adalah ruang pencarian usulan, bukan konfigurasi yang terbukti optimal. Seluruh percobaan, termasuk kegagalan, dicatat; anggaran pencarian tidak diperluas setelah melihat hasil uji. Konfigurasi dipilih menggunakan rerata TCR validasi pada tiga taraf \textit{retrieval}, lalu dilatih pada tiga \textit{seed} usulan, yaitu 17, 42, dan 2026.
+
+\subsection{Retrieval dan Re-ranking}
+Korpus dipecah mengikuti batas bagian dokumen, dengan batas awal 300 token dan tumpang tindih paling banyak 50 token menggunakan tokenizer yang dibekukan. Identitas dokumen asal selalu dipertahankan. Satu model \textit{embedding} lokal dan satu \textit{cross-encoder} lokal dipilih melalui uji kompatibilitas bahasa dan sumber daya, kemudian bobotnya dibekukan. Penelitian ini tidak sekaligus melatih \textit{retriever} atau \textit{re-ranker}; perubahan tersebut akan menambah perlakuan di luar pertanyaan inti. Mekanisme pemeringkatan pasase memiliki landasan pada penelitian \textit{retrieval} dan \textit{re-ranking} \citep{ren2021rocketqav2}.
+
+Pada eksperimen inti, kueri pencarian dibentuk satu kali secara deterministik dari instruksi awal, bukan ditulis ulang oleh model. Kandidat \textit{dense retrieval} yang sama digunakan oleh model dasar dan model teradaptasi. Kondisi \textit{dense} menggunakan $k'$ pasase teratas menurut pencarian awal; kondisi \textit{reranked} mengambil $k$ kandidat yang sama, menyusunnya ulang, lalu memilih $k'$ pasase. Dengan demikian, efek pemeringkatan dapat dibedakan dari efek perubahan kueri, korpus, dan jumlah kandidat.
+
+Ruang konfigurasi awal adalah $k\in\{20,50\}$ dan $k'\in\{3,5\}$ dengan anggaran konteks dokumen maksimum 2.048 token yang sama untuk kedua kondisi \gls{rag}. Pemotongan mengikuti aturan yang sama dan panjang aktual dicatat. Keempat kombinasi diperiksa pada validasi dengan model dasar sebelum penyetelan adapter; satu konfigurasi dipilih dan dikunci untuk matriks utama. Analisis pertanyaan ketiga membandingkan titik akurasi--latensi konfigurasi tersebut pada validasi dan mengonfirmasi konfigurasi terpilih pada uji terkunci. Perbandingan \textit{cross-encoder} dengan pemeringkat \textit{listwise} lokal hanya menjadi perluasan bila anggaran memungkinkan dan protokolnya dibekukan sebelum membuka uji; penggunaan pemeringkat awan tidak termasuk sistem lokal inti.
+
+\subsection{Eksekusi Agen dan Definisi Lokal}
+Gambar \ref{fig:arsitektur-usulan} memperlihatkan hubungan antara jalur konteks, model, alat lokal, dan pemeriksa hasil yang tidak dapat diakses agen.
+\input{Contents/Diagram_Arsitektur}
+
+Algoritma \ref{alg:pipeline} memisahkan pemilihan konteks, keputusan model, pelaksanaan alat, dan penilaian kondisi akhir. Daftar alat, \textit{system prompt}, format keluaran, aturan pemotongan riwayat, serta mekanisme penanganan kesalahan berlaku sama pada semua kondisi. Penguraian argumen hanya menggunakan parser deterministik; tidak ada model lain yang diam-diam memperbaiki keluaran suatu kondisi.
 
 \begin{algorithm}[H]
-\caption{Alur Inferensi SLM dengan LoRA dan Re-ranked RAG pada Agen}
+\caption{Eksekusi Satu Episode dengan Konteks Terkendali}
 \label{alg:pipeline}
 \begin{algorithmic}[1]
-\Procedure{JawabAgen}{kueri $q$, basis pengetahuan $\mathcal{D}$, model $M_{\text{LoRA}}$}
-    \State $C \gets \text{Retrieve}(q, \mathcal{D}, k)$ \Comment{ambil $k$ dokumen kandidat}
-    \State $C' \gets \text{ReRank}(q, C, k')$ \Comment{susun ulang, ambil $k' \le k$ teratas}
-    \State $p \gets \text{SusunPrompt}(q, C')$ \Comment{gabungkan konteks terpilih}
-    \State $a \gets M_{\text{LoRA}}(p)$ \Comment{hasilkan jawaban/tindakan agen}
-    \State \Return $a$
+\Procedure{JalankanEpisode}{$q$, $s_0$, $M$, $R$, $\mathcal{D}$}
+    \State $s\gets s_0$; $h\gets\emptyset$; $C\gets\emptyset$; $\text{selesai}\gets\text{false}$
+    \If{$R\neq\text{tanpa retrieval}$}
+        \State $P\gets\text{DenseRetrieve}(q,\mathcal{D},k)$
+        \If{$R=\text{reranked}$}
+            \State $P\gets\text{ReRank}(q,P)$
+        \EndIf
+        \State $C\gets\text{BatasiKonteks}(P,k',\text{anggaran token})$
+    \EndIf
+    \For{$t=1,\ldots,T_{\max}$}
+        \If{batas waktu tercapai}
+            \State \textbf{break}
+        \EndIf
+        \State $a\gets M(\text{Prompt}(q,C,h,\text{skema alat}))$
+        \If{batas waktu tercapai}
+            \State \textbf{break}
+        \EndIf
+        \If{$a$ menyatakan selesai}
+            \State $\text{selesai}\gets\text{true}$; \textbf{break}
+        \EndIf
+        \State $(s,o)\gets\text{ValidasiDanEksekusiLokal}(a,s)$
+        \State $h\gets\text{TambahkanBerurutan}(h,a,o)$
+    \EndFor
+    \State \Return $\text{PeriksaKondisiAkhir}(s,h,\text{selesai},\text{waktu})$ dan log
 \EndProcedure
 \end{algorithmic}
 \end{algorithm}
 
-Konfigurasi yang dieksplorasi mencakup peringkat \gls{lora} ($r$), faktor penskalaan, dan modul sasaran; jumlah dokumen yang diambil ($k$) dan disisakan setelah \gls{reranking} ($k'$); serta jenis \textit{re-ranker}. % TODO: tetapkan rentang nilai hyperparameter final.
+Anggaran awal adalah delapan giliran keputusan model, maksimum 512 token keluaran per giliran, dan batas waktu 180 detik per episode. Batas ini diperiksa pada uji pendahuluan agar sesuai panjang tugas dan perangkat, lalu dikunci. Tenggat diterapkan oleh pengawas eksekusi pada proses generasi maupun alat; pemanggilan yang melampaui tenggat dibatalkan dan dicatat. Pemanggilan tidak valid tetap memakai satu giliran dan tercatat sebagai kesalahan; percobaan tindakan terlarang membuat episode gagal meskipun tindakan diblokir. Kehabisan giliran tanpa penghentian yang sah, waktu, atau memori selama evaluasi tercatat sebagai kegagalan, bukan dihapus dari penyebut TCR.
+
+Istilah \textit{lokal} berarti model generatif, model \textit{embedding}, pemeringkat, indeks, n8n, alat tugas, dan penyimpanan log bekerja pada perangkat atau jaringan lokal terkendali selama evaluasi. Unduhan model dan dokumen berlangsung pada tahap penyiapan. Setelah itu, akses keluar diblokir dan ketergantungan jaringan diperiksa. Instalasi \textit{self-hosted} saja belum membuktikan isolasi: dokumentasi n8n menyatakan telemetri aktif secara bawaan.\footnote{Dokumentasi resmi: \url{https://docs.n8n.io/hosting/securing/telemetry-opt-out/}, diakses 8 Oktober 2026.} Telemetri dan pemeriksaan pembaruan dinonaktifkan, kemudian log jaringan ditinjau. Klaim yang dihasilkan dibatasi pada lokasi pemrosesan yang benar-benar diuji; penelitian ini bukan sertifikasi privasi atau keamanan sistem.
 
 \section{Rancangan Pengujian}
-Pengujian dirancang sebagai studi ablasi untuk mengisolasi kontribusi tiap komponen terhadap akurasi agen sekaligus menjawab tiap rumusan masalah.
-
-\subsection{Skenario Ablasi}
-Lima konfigurasi dibandingkan secara bertingkat: (K1) model dasar tanpa intervensi sebagai \textit{baseline}; (K2) model dasar + \gls{lora}; (K3) model dasar + \gls{rag} tanpa \gls{reranking}; (K4) model dasar + \gls{rag} + \gls{reranking}; dan (K5) sistem usulan penuh, yaitu model dasar + \gls{lora} + \gls{rag} + \gls{reranking}. Desain bertingkat ini memungkinkan setiap komponen diukur kontribusinya melalui perbandingan terkendali, sebagaimana dipetakan pada Tabel \ref{tab:ablasi}. Untuk menjawab pertanyaan ketiga, jenis \textit{re-ranker} (mis. \textit{cross-encoder} terlatih versus \textit{listwise} berbasis model bahasa) divariasikan pada K4 dan K5, lalu dinilai keseimbangan akurasi terhadap latensinya.
+\subsection{Matriks Faktorial dan Kesetaraan Pembanding}
+Enam kondisi pada Tabel \ref{tab:ablasi} diperlukan untuk memisahkan pengaruh adaptasi, akses pengetahuan, dan pemeringkatan. Secara khusus, kondisi \gls{lora} dengan \textit{dense retrieval} harus tersedia agar perubahan akibat \gls{reranking} pada model teradaptasi dapat diukur.
 
 \begin{table}[H]
     \centering
-    \caption{Pemetaan Skenario Ablasi terhadap Komponen dan Rumusan Masalah}
+    \caption{Matriks Faktorial LoRA dan Retrieval}
     \label{tab:ablasi}
-    \resizebox{\linewidth}{!}{
-    \begin{tabular}{clcccp{0.30\linewidth}c}
+    \begin{tabular}{clll}
         \toprule
-        \textbf{Kode} & \textbf{Konfigurasi} & \textbf{LoRA} & \textbf{RAG} & \textbf{Re-rank} & \textbf{Komponen yang diisolasi} & \textbf{Menjawab} \\
+        \textbf{Kode} & \textbf{Adaptasi} & \textbf{Konteks} & \textbf{Peran} \\
         \midrule
-        K1 & \textit{Baseline} & $-$ & $-$ & $-$ & Titik acuan kinerja & -- \\
-        K2 & + LoRA & $\bullet$ & $-$ & $-$ & Kontribusi LoRA murni (vs K1) & RQ1 \\
-        K3 & + RAG & $-$ & $\bullet$ & $-$ & Kontribusi RAG tanpa \textit{re-ranking} (vs K1) & RQ2 \\
-        K4 & + RAG + \textit{re-rank} & $-$ & $\bullet$ & $\bullet$ & Efek \textit{re-ranking} (vs K3) & RQ2, RQ3 \\
-        K5 & Usulan penuh & $\bullet$ & $\bullet$ & $\bullet$ & Sinergi LoRA + RAG ber-\textit{re-ranking} (vs K2, K4) & RQ2 \\
+        K1 & Tanpa LoRA & Tanpa \textit{retrieval} & Acuan model dasar \\
+        K2 & LoRA & Tanpa \textit{retrieval} & Adaptasi saja \\
+        K3 & Tanpa LoRA & \textit{Dense} & RAG saja \\
+        K4 & Tanpa LoRA & \textit{Dense} + \textit{rerank} & RAG berpemeringkat \\
+        K5 & LoRA & \textit{Dense} & Adaptasi + RAG \\
+        K6 & LoRA & \textit{Dense} + \textit{rerank} & Kombinasi lengkap \\
         \bottomrule
     \end{tabular}
-    }
 \end{table}
 
-\subsection{Metrik Evaluasi dan Justifikasinya}
-Variabel terikat (akurasi) diukur dengan metrik pada Tabel \ref{tab:metrik}. Pemilihan metrik didasarkan pada relevansinya terhadap karakteristik tugas agen dan tujuan penelitian, bukan sekadar konvensi.
+Setiap kondisi menerima episode dan keadaan awal yang sama. Model dasar, kuantisasi, perangkat, versi perangkat lunak, skema alat, batas konteks total, batas tindakan, dan aturan penghentian dikendalikan. Bagian konteks dokumen kosong pada K1/K2; bagian lain dari \textit{prompt} tidak diberi keuntungan tambahan. Dekode utama menggunakan \textit{greedy decoding}; parameter dan versi implementasinya dicatat. Urutan eksekusi kondisi diacak per blok untuk mengurangi pengaruh suhu perangkat dan beban latar belakang, dengan satu episode aktif pada satu waktu. Satu \textit{seed} tidak dianggap menjamin determinisme seluruh operasi GPU.
 
-\begin{table}[H]
-    \centering
-    \caption{Metrik Evaluasi dan Justifikasi Pemilihannya}
-    \label{tab:metrik}
-    \resizebox{\linewidth}{!}{
-    \begin{tabular}{p{0.16\linewidth} p{0.28\linewidth} p{0.46\linewidth}}
-        \toprule
-        \textbf{Aspek} & \textbf{Metrik} & \textbf{Justifikasi} \\
-        \midrule
-        Ketepatan jawaban & \textit{F1-Score}, \textit{Exact Match} (EM) & Metrik baku untuk tugas tanya--jawab dan ekstraksi; menilai kebenaran jawaban secara langsung \\
-        & \textit{ROUGE-L} & Menilai kemiripan jawaban bentuk panjang terhadap rujukan \\
-        Penyelesaian tugas & \textit{Task Completion Rate} & Mengukur keberhasilan agen menuntaskan alur kerja \textit{end-to-end}, bukan sekadar menjawab pertanyaan tunggal \\
-        Efisiensi & \textit{Response Latency} (ms), memori \gls{gpu} & Menentukan kelayakan praktis penerapan lokal yang mengutamakan kecepatan dan sumber daya terbatas \\
-        Keandalan & \textit{Hallucination Rate} & Inti persoalan yang hendak ditekan oleh \gls{rag}; dievaluasi mengikuti kerangka penilaian \gls{rag} \citep{es2024ragas, chen2024ragbench, ovadia2024ftrag} \\
-        \bottomrule
-    \end{tabular}
-    }
-\end{table}
+\subsection{Endpoint Utama dan Metrik Pendukung}
+Untuk episode $i$ pada kondisi $c$, $y_{ic}=1$ hanya jika seluruh predikat keberhasilan $G_i$ terpenuhi, tidak ada pelanggaran larangan $V_i$, dan penyelesaian berada dalam anggaran $B_i$. Definisi operasionalnya adalah
+\begin{equation}
+    \begin{aligned}
+    y_{ic}&=\mathbf{1}\{G_i(s_{ic}^{\mathrm{akhir}})=1\ \land\ V_i(h_{ic})=0\ \land\ B_i(h_{ic})=1\},\\
+    \mathrm{TCR}_c&=\frac{1}{N}\sum_{i=1}^{N}y_{ic}.
+    \end{aligned}
+    \label{eq:tcr}
+\end{equation}
+Pemeriksa menilai isi catatan yang benar-benar tersimpan, identitas sumber yang valid, status akhir, serta perubahan yang dilarang. Pernyataan model bahwa tugas selesai tidak cukup. Nilai bidang dinormalisasi menurut aturan yang ditetapkan sebelum uji; narasi bebas tidak menjadi dasar tunggal endpoint. Pada tugas yang tidak dapat dijawab, keberhasilan memerlukan eskalasi yang benar tanpa pengisian fakta tidak terverifikasi.
 
-Dengan demikian, metrik ketepatan dan keandalan menjawab inti peningkatan akurasi (RQ1 dan RQ2), sedangkan metrik efisiensi menjadi dasar penilaian keseimbangan pada RQ3. Eksperimen dijalankan pada lingkungan perangkat keras yang ditetapkan, dengan \textit{seed} acak yang dikunci, konfigurasi yang disimpan sebagai berkas, dan kode yang ditandai versinya untuk menjamin reprodusibilitas. % TODO: cantumkan spesifikasi perangkat keras (GPU) yang dipakai.
+\begin{longtable}{p{0.22\linewidth}p{0.70\linewidth}}
+    \caption{Definisi Metrik dan Batas Penafsirannya}\label{tab:metrik}\\
+    \toprule
+    \textbf{Metrik} & \textbf{Pengukuran} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Metrik} & \textbf{Pengukuran} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    TCR (utama) & Proporsi episode berhasil menurut Persamaan \ref{eq:tcr}; dilaporkan keseluruhan dan per jenis tugas, termasuk kegagalan teknis saat eksekusi. \\
+    EM dan F1 jawaban & EM pada nilai bidang/jawaban pendek setelah normalisasi; F1 token pada bagian jawaban yang memiliki rujukan. Penyebut hanya episode yang relevan, dilaporkan terpisah dari TCR. \\
+    Ketepatan pemanggilan alat & Proporsi pemanggilan yang valid terhadap skema serta jumlah kesalahan nama alat, argumen, prasyarat, dan tindakan terlarang. Valid secara sintaksis tidak disamakan dengan tugas berhasil. \\
+    Recall@$k$, nDCG@$k'$ & Recall mengukur proporsi sumber relevan yang terambil; nDCG menilai urutan bukti setelah seleksi dengan relevansi biner. Anotasi dilakukan terhadap sumber; hanya kemunculan pertama sumber relevan mendapat nilai, sehingga pasase duplikat tidak dihitung sebagai bukti baru. \\
+    Klaim tidak didukung & Jumlah klaim faktual tanpa dukungan sumber atau observasi alat dibagi jumlah klaim faktual yang dinilai. Klaim bertentangan dan tidak dapat diverifikasi dicatat terpisah. Keluaran tanpa klaim dilaporkan sebagai abstain, bukan nilai halusinasi nol. \\
+    ROUGE-L (eksploratif) & Hanya digunakan bila terdapat jawaban naratif dan rujukan manusia; kemiripan bentuk tidak diartikan sebagai kebenaran faktual atau keberhasilan alur kerja. \\
+    Latensi dan sumber daya & Latensi episode keseluruhan (median dan persentil 95), waktu \textit{retrieval}/\textit{reranking}/generasi/alat, token, puncak VRAM dan RAM, serta waktu dan memori pelatihan. Kegagalan dan \textit{timeout} dilaporkan terpisah; ringkasan latensi tidak terbatas pada episode berhasil. \\
+\end{longtable}
+
+Penilaian klaim menggunakan rubrik didukung, bertentangan, atau tidak dapat diverifikasi berdasarkan korpus yang dibekukan dan observasi alat. Sedikitnya 20\% keluaran yang dipilih berstrata dinilai oleh dua penilai dengan identitas kondisi disamarkan; kesepakatan sebelum adjudikasi dan hasil adjudikasi dilaporkan. Jika jumlah keluaran terlalu besar, fraksi sampel dan batas ketidakpastiannya ditetapkan sebelum pembukaan hasil. Penilai otomatis berbasis model hanya boleh menjadi analisis tambahan dan tidak menggantikan endpoint yang dapat dieksekusi atau label manusia.
+
+\subsection{Estimasi Efek dan Analisis Statistik}
+Analisis mempertahankan pasangan episode antar-kondisi, sesuai kebutuhan pemilihan uji yang memperhatikan data dan metrik \citep{dror2018significance}. Empat perbandingan TCR yang ditetapkan sebelumnya adalah K2--K1 (adaptasi tanpa RAG), K4--K3 (pemeringkatan tanpa adaptasi), K6--K5 (pemeringkatan setelah adaptasi), dan K6--K4 (adaptasi pada RAG berpemeringkat). Selisih dilaporkan dalam poin persentase, bukan hanya nilai $p$. K3--K1 dan K5--K2 melengkapi analisis akses pengetahuan.
+
+Efek interaksi pemeringkatan dan adaptasi dihitung sebagai
+\begin{equation}
+    I_{\mathrm{rank}}=(\mathrm{TCR}_{K6}-\mathrm{TCR}_{K5})
+    -(\mathrm{TCR}_{K4}-\mathrm{TCR}_{K3}).
+    \label{eq:interaction-rank}
+\end{equation}
+Interaksi akses \textit{dense retrieval} dan adaptasi dihitung dengan cara yang sama, yaitu $(\mathrm{TCR}_{K5}-\mathrm{TCR}_{K2})-(\mathrm{TCR}_{K3}-\mathrm{TCR}_{K1})$. Kombinasi yang paling tinggi secara numerik tidak otomatis menunjukkan sinergi; interaksi harus ditafsirkan bersama interval ketidakpastiannya.
+
+Hasil model teradaptasi dilaporkan untuk setiap \textit{seed} dan reratanya; hasil model dasar deterministik tidak digandakan menjadi observasi independen. Interval kepercayaan 95\% untuk TCR dan selisih efek diperoleh melalui \textit{paired cluster bootstrap} sebanyak 10.000 pengambilan ulang kelompok kasus/dokumen asal, mempertahankan seluruh kondisi dan \textit{seed} untuk kelompok yang sama. Interval ini bersifat kondisional pada tiga adapter yang dilatih; variasi antar-\textit{seed} dilaporkan tersendiri dan tidak diklaim mewakili seluruh kemungkinan pelatihan.
+
+Untuk empat perbandingan utama, digunakan uji pengacakan berpasangan dua sisi dengan 10.000 pertukaran label kondisi pada tingkat kelompok, menggunakan rerata antar-\textit{seed} sebagai statistik dan mempertahankan pasangan dalam kelompok. Asumsi pertukaran label di bawah hipotesis nol dinyatakan dalam analisis. Nilai $p$ disesuaikan dengan prosedur Holm pada taraf keluarga 0,05 \citep{holm1979simple}. Jika pengelompokan menyisakan terlalu sedikit kelompok independen atau asumsi pertukaran tidak layak, analisis dibatasi pada ukuran efek dan ketidakpastian secara eksploratif. Interaksi dan metrik pendukung diperlakukan sebagai analisis eksploratif; tidak dipilih ulang sebagai endpoint utama karena menghasilkan signifikansi.
+
+Sebelum pembekuan, uji pendahuluan digunakan untuk menilai tingkat kegagalan, variasi antar-kelompok, dan ketelitian yang mungkin dicapai. Usulan selisih minimum yang relevan secara praktis adalah lima poin persentase TCR untuk dibahas dengan pembimbing, bukan peningkatan yang dijanjikan. Simulasi daya dengan struktur berpasangan dan kelompok digunakan untuk menentukan apakah target 240 episode memadai; target daya awal 80\% tidak dianggap telah tercapai. Bila ukuran yang diperlukan melebihi kemampuan kurasi/komputasi, penelitian dilaporkan sebagai studi estimasi eksploratif atau ukurannya direvisi sebelum uji, bukan menambah data secara oportunistis sampai hasil signifikan.
+
+\subsection{Efisiensi dan Pemilihan Konfigurasi}
+Latensi diukur dari masuknya episode sampai tercapainya kondisi berhenti, termasuk pengambilan dokumen, pemeringkatan, model, dan alat. Pemanasan model dipisahkan dari pengukuran utama, dan kebijakan \textit{cache} disamakan. Pengukuran waktu diulang tiga kali pada subset berstrata yang dipilih sebelumnya; pengulangan waktu bukan tambahan sampel akurasi. Waktu muat model dan pembangunan indeks dilaporkan terpisah sebagai biaya penyiapan. Pengukuran di bawah batas waktu dilengkapi proporsi \textit{timeout} agar pemotongan waktu tidak disalahartikan sebagai sistem cepat.
+
+Pertanyaan ketiga dijawab melalui himpunan konfigurasi yang tidak didominasi pada TCR dan latensi serta lolos batas memori. Keputusan memilih konfigurasi dilakukan pada validasi dengan prioritas: lolos batas sumber daya, TCR tertinggi, kemudian latensi lebih rendah bila TCR sama. Hasil uji hanya mengevaluasi keputusan yang sudah dikunci; penelitian tidak mengklaim optimum global di luar konfigurasi yang dicoba. Kenaikan akurasi tidak diasumsikan mengimbangi setiap tambahan waktu atau biaya.
+
+\section{Kelayakan, Reprodusibilitas, dan Risiko Validitas}
+Pemeriksaan perangkat kerja pada 8 Oktober 2026 mencatat GPU NVIDIA GeForce RTX 3050 dengan VRAM 6.144 MiB (6 GiB), CPU Intel Core i7-10700 (8 inti/16 utas), dan RAM sekitar 31,9 GiB. Catatan ini merupakan inventaris perangkat yang teramati, bukan konfirmasi bahwa mesin tersebut telah ditetapkan sebagai lingkungan eksperimen atau bahwa konfigurasi usulan dapat dijalankan. Waktu akses dan kapasitas penyimpanan untuk eksperimen masih harus ditetapkan. Uji pendahuluan harus membuktikan bahwa satu episode terpanjang serta pelatihan adapter singkat dapat berjalan, termasuk kebutuhan pemeringkat dan penyimpanan log.
+
+Usulan batas operasional ialah puncak memori tidak melebihi 90\% kapasitas yang tersedia untuk memberi ruang pada sistem operasi dan proses pendukung. Bila komponen tidak dapat dimuat bersamaan, pemuatan bergiliran harus sama pada semua pengukuran yang relevan dan waktunya dihitung. Model berukuran kecil maupun QLoRA tidak dianggap otomatis memenuhi batas VRAM tanpa pengukuran nyata. Beban kurasi juga diukur pada uji pendahuluan: waktu anotasi dan pemeriksaan ulang per episode dikalikan target data, lalu dibandingkan dengan jam kerja peneliti dan penelaah yang tersedia. Target jumlah tidak dipaksakan jika validasi sumber atau kapasitas anotasi tidak memadai.
+
+Dengan $N$ episode uji, tiga kondisi tanpa adaptasi yang dijalankan sekali dan tiga kondisi teradaptasi pada tiga \textit{seed} memerlukan $12N$ eksekusi utama; target awal $N=240$ berarti 2.880 eksekusi, belum termasuk validasi dan pengulangan waktu. Ini adalah perhitungan anggaran rencana. Pencarian empat konfigurasi adaptasi pada satu \textit{seed}, diikuti pelatihan dua \textit{seed} tambahan untuk konfigurasi terpilih, memerlukan paling banyak enam proses pelatihan utama. Estimasi waktu akhir dihitung dari durasi uji pendahuluan dan disepakati sebelum percobaan penuh. Jika tidak layak, perluasan pemeringkat/model dibatalkan terlebih dahulu; pengurangan \textit{seed}, data, atau matriks inti harus disertai revisi ruang lingkup dan batas kesimpulan.
+
+Artefak reprodusibilitas mencakup manifes asal data dan lisensi, pembagian kelompok, versi/hash model dan indeks, daftar paket, konfigurasi pelatihan, \textit{seed}, ekspor \textit{workflow} n8n, kode pemeriksa, log mentah, serta skrip analisis. Setiap percobaan mendapat identitas unik. Gangguan infrastruktur hanya boleh memicu pengulangan berdasarkan aturan yang dicatat sebelumnya; keluaran buruk model tidak menjadi alasan pengulangan selektif. Log yang memuat informasi sensitif disunting sebelum dibagikan tanpa mengubah skor evaluasi.
+
+Ancaman validitas utama meliputi keterbatasan satu domain/model, kemungkinan pengetahuan dokumentasi telah ada dalam pra-pelatihan, bias kurasi instruksi, ketergantungan antarkasus, dan ketidakpastian penilai. Kebocoran ke data pra-pelatihan model terbuka tidak dapat sepenuhnya diperiksa sehingga dilaporkan sebagai keterbatasan. Hasil nol atau penurunan kinerja tetap dilaporkan. Proposal ini tidak menyatakan bahwa \gls{lora}, \gls{rag}, atau pemeringkatan pasti meningkatkan akurasi; pengaruhnya merupakan pertanyaan yang diuji.
+
+% TODO (keputusan bimbingan): sahkan usulan domain/bahasa, akses dan lisensi korpus,
+% penelaah kedua, checkpoint dan perangkat aktual, serta anggaran dan target ketelitian.

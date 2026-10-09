@@ -7,7 +7,7 @@ jenis: peta-naskah
 > Jembatan antara **catatan riset** (Obsidian) dan **naskah final** (LaTeX). Naskah sebenarnya ada di file `.tex`; halaman ini untuk merencanakan, melacak status, dan menautkan literatur ke tiap bab. Aturan format: [[Acuan Format UGM MIPA]].
 
 > [!info] Naskah final = LaTeX
-> Edit isi bab langsung di file `.tex` (Claude bisa mengeditnya). Folder: `Tesis (LaTeX MKA)/Contents/`. Kompilasi: [[CARA KOMPILASI LaTeX (MKA)]].
+> Edit isi bab langsung di file `.tex` (Claude bisa mengeditnya). Proposal aktif: `Proposal (LaTeX MKA)/Contents/`; proyek tesis lengkap tetap terpisah di `Tesis (LaTeX MKA)/Contents/`. Kompilasi: [[CARA KOMPILASI LaTeX (MKA)]].
 
 ## Tesis — 7 Bab
 
@@ -24,9 +24,15 @@ jenis: peta-naskah
 
 > Legenda: 🔴 Belum · 🟡 Draf · 🟢 Selesai · ✅ Disetujui pembimbing
 
-## Proposal — 5 Bab
-`Proposal (LaTeX MKA)/`: I Pendahuluan · II Tinjauan Pustaka · III Dasar Teori · IV Metodologi · V **Jadwal Penelitian**.
-> Proposal dikerjakan lebih dulu (Bab I–IV banyak dipakai ulang di tesis). Selesaikan proposal → seminar proposal → lanjut eksperimen → tesis penuh.
+## Proposal - revisi bimbingan 8 Oktober 2026
+`Proposal (LaTeX MKA)/`: I Pendahuluan, II Tinjauan Pustaka, III Dasar Teori, IV Metodologi, V Jadwal Penelitian.
+
+- PDF: `Proposal (LaTeX MKA)/LAPORAN_TESIS.pdf` (51 halaman).
+- Word untuk komentar: `Proposal MKA - review.docx`.
+- Bahan bimbingan dan audit: `05 - Bimbingan/Paket Bimbingan 2026-10/`.
+- Status: draf telah direvisi dan diverifikasi secara struktural; belum disetujui pembimbing sebagai proposal final.
+- Rancangan: enam kondisi LoRA x retrieval, keberhasilan eksekusi sebagai endpoint utama, domain/model/data masih usulan eksplisit.
+- Belum ada hasil eksperimen baru. Jadwal 18 minggu merupakan usulan relatif setelah ruang lingkup disepakati.
 
 ## Alur menulis (drafting → final)
 1. **Riset & kumpulkan literatur** → catatan di `02 - Literatur/Catatan Baca`, konsep di `04 - Catatan Atomik`.
@@ -36,7 +42,5 @@ jenis: peta-naskah
 5. **Kompilasi** & periksa hasil PDF.
 6. Update status di tabel ini & di [[Dashboard Tesis]].
 
-> [!todo] Langkah pertama
-> - [ ] Isi `CONFIG_TESIS.tex` (judul, nama, NIM, pembimbing) di kedua proyek.
-> - [ ] Tetapkan topik & isi Latar Belakang (BAB_1.tex).
-> - [ ] Kumpulkan 15–20 paper kunci → BAB II.
+> [!todo] Keputusan berikutnya
+> Tetapkan domain/bahasa, data dan izin, penelaah kedua, perangkat/model, serta jadwal aktual pada bimbingan. Identitas penulis dan pembimbing telah diisi berdasarkan catatan proyek. Tanggal seminar dan penguji belum ditetapkan.

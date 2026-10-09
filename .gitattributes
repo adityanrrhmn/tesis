@@ -1,0 +1,8 @@
+# Preserve exact bytes for source and evidence files recorded in SHA-256 audits.
+"01 - Naskah/Proposal (LaTeX MKA)/*.tex" -text
+"01 - Naskah/Proposal (LaTeX MKA)/*.bib" -text
+"01 - Naskah/Proposal (LaTeX MKA)/Contents/*.tex" -text
+"05 - Bimbingan/Paket Bimbingan 2026-10/**" -text
+*.pdf binary
+*.docx binary
+*.zip binary

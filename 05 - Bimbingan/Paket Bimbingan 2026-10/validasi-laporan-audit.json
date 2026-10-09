@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-10-08",
+  "report": "Laporan Audit Sumber.html",
+  "source_schema_validation": "passed",
+  "core_sources": 17,
+  "bibliography_entries": 44,
+  "metadata_status_counts": {
+    "verified_metadata_enriched": 27,
+    "corrected_metadata": 13,
+    "new_verified_reference": 4
+  },
+  "evidence_depth_counts": {
+    "metadata_abstract_and_selected_fulltext_passages": 6,
+    "metadata_and_abstract": 22,
+    "metadata_only": 16
+  },
+  "claim_corrections": 6,
+  "theory_corrections": 6,
+  "external_link_occurrences": 159,
+  "unique_external_urls": 87,
+  "internal_links_checked": 120,
+  "local_links_checked": 3,
+  "invalid_links": [],
+  "embedded_remote_resources": [],
+  "source_sha256": {
+    "audit-literatur-bab12.json": "4fbd8d03eea8df7698bdd3e551569702dcc4c714339d4d9133caa7ede2aebc7f",
+    "audit-bibliografi.json": "262b7ddd6d3302f112586b6c34833c30ca254e57ea9534e8c0a25e4760cbfe04"
+  },
+  "verification_limit": "Pemeriksaan lokal: skema minimal, count, target anchor/berkas, dan sintaks URL. Bukan pemeriksaan HTTP ulang atau validasi seluruh klaim ilmiah."
+}

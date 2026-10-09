@@ -1,25 +1,28 @@
-Bagian ini menyajikan rencana jadwal penelitian beserta tahapan dan estimasi waktu pelaksanaan, mengikuti rencana yang telah dipresentasikan dan disetujui pembimbing. Jadwal dapat disesuaikan mengikuti kalender akademik. Matriks kegiatan ditunjukkan pada Tabel \ref{tab:jadwal_penelitian}.
+Jadwal berikut merupakan usulan kerja untuk dibahas pada bootcamp tesis Oktober 2026. Tanggal bootcamp, tenggat bimbingan, dan kalender pelaksanaan rinci belum diberikan. Catatan bimbingan Juni 2026 memuat persetujuan untuk melanjutkan penyusunan proposal; persetujuan tersebut tidak diperlakukan sebagai pengesahan seluruh jadwal atau konfigurasi eksperimen. Karena itu, Tabel \ref{tab:jadwal_penelitian} menggunakan minggu relatif, dengan minggu pertama dimulai setelah ruang lingkup, akses data, dan sumber daya disepakati.
 
-\begin{table}[!h]
-    \centering
-    \caption{Jadwal Kegiatan Penelitian}
-    \label{tab:jadwal_penelitian}
-    \resizebox{\linewidth}{!}{
-    \begin{tabular}{clcccccccccc}
+\begin{longtable}{p{0.14\linewidth}p{0.31\linewidth}p{0.42\linewidth}}
+    \caption{Usulan Jadwal Relatif dan Luaran yang Diperiksa}\label{tab:jadwal_penelitian}\\
     \toprule
-        No & Kegiatan & Mei & Jun & Jul & Agu & Sep & Okt & Nov & Des & Jan & Feb \\
+    \textbf{Periode} & \textbf{Kegiatan} & \textbf{Luaran/kriteria lanjut} \\
     \midrule
-        1 & Identifikasi masalah \& studi literatur & X & X & & & & & & & & \\
-        2 & Penyusunan proposal tesis & & X & X & X & & & & & & \\
-        3 & Pengumpulan \& penyusunan dataset & & & & X & X & X & & & & \\
-        4 & \textit{Fine-tuning} \textit{Local} SLM (LoRA) & & & & & & X & X & & & \\
-        5 & Implementasi RAG \& \textit{re-ranking} & & & & & & & X & X & X & \\
-        6 & Pengujian \& evaluasi sistem & & & & & & & & X & X & \\
-        7 & Analisis hasil penelitian & & & & & & & & & X & X \\
-        8 & Penulisan tesis \& revisi & & & & & & & & X & X & X \\
+    \endfirsthead
+    \toprule
+    \textbf{Periode} & \textbf{Kegiatan} & \textbf{Luaran/kriteria lanjut} \\
+    \midrule
+    \endhead
     \bottomrule
-    \end{tabular}
-    }
-\end{table}
+    \endfoot
+    Bootcamp Oktober 2026 & Pembahasan proposal dan keputusan ruang lingkup & Keputusan domain/bahasa, akses data, model utama, perangkat, penelaah, dan tenggat aktual; tanggal tidak diasumsikan. \\
+    Minggu 1--2 & Pemeriksaan data, lisensi, sumber daya, dan aturan tugas & Manifes sumber; inventaris perangkat; definisi kondisi akhir; kriteria inklusi dan eksklusi data. \\
+    Minggu 3--5 & Kurasi serta anotasi; pembangunan alat lokal dan pemeriksa & Pembagian berbasis kelompok; korpus dan label terpisah; jejak rujukan dapat dijalankan; audit label. \\
+    Minggu 6--7 & Integrasi n8n, uji pendahuluan, dan penilaian anggaran & Bukti kelayakan memori/waktu, evaluasi ketelitian ukuran data, dan pemeriksaan isolasi jaringan. \\
+    Minggu 8--10 & Penyetelan terbatas pada validasi dan pembekuan protokol & Konfigurasi retrieval dan LoRA terpilih; data uji terkunci; pemeriksa, kontras utama, dan batas eksekusi dibekukan. \\
+    Minggu 11--13 & Pelatihan ulang dengan seed terencana dan eksperimen utama & Enam kondisi lengkap; log keberhasilan, kegagalan, waktu, dan memori; audit kelengkapan tanpa memilih hasil. \\
+    Minggu 14--15 & Analisis berpasangan dan penelaahan kesalahan & Ukuran efek, interval, koreksi perbandingan, analisis interaksi eksploratif, serta keterbatasan. \\
+    Minggu 16--18 & Penulisan hasil dan revisi bersama pembimbing & Draf tesis dan paket reprodusibilitas yang sesuai hasil aktual; revisi berdasarkan umpan balik. \\
+\end{longtable}
 
-Keterangan: tanda ``X'' menunjukkan periode pelaksanaan tiap kegiatan. % TODO (Aditya): sesuaikan tahun dan bulan mengikuti kalender akademik serta arahan pembimbing.
+Rentang 18 minggu merupakan estimasi perencanaan, bukan jaminan selesai atau tenggat institusi. Penelusuran literatur, pencatatan keputusan, dan penulisan berlangsung sepanjang kegiatan. Perpindahan ke eksperimen utama mensyaratkan kelayakan data dan komputasi serta protokol yang dibekukan. Jika suatu syarat belum terpenuhi, jadwal diperbarui berdasarkan kondisi sebenarnya; kegiatan yang belum dilakukan tidak ditandai selesai dan tidak diberi hasil perkiraan sebagai pengganti pengukuran.
+
+% TODO (keputusan bimbingan): isi tanggal mulai, tenggat institusi, dan tanggal bootcamp
+% setelah informasi diberikan; jangan mengubah minggu relatif menjadi tanggal rekaan.

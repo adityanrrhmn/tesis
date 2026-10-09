@@ -1,125 +1,105 @@
-Bab ini menguraikan landasan teori yang menjadi dasar penelitian, meliputi arsitektur model bahasa, \gls{slm}, \gls{peft} dengan \gls{lora}, \gls{rag}, mekanisme \gls{reranking}, konsep \gls{ai} \textit{agent}, serta platform otomatisasi alur kerja n8n. Bagian akhir menyajikan justifikasi pemilihan tiap pendekatan dibandingkan alternatifnya.
+﻿Bab ini menjelaskan landasan teori model bahasa, \gls{slm}, adaptasi menggunakan \gls{lora}, \gls{rag}, \gls{reranking}, serta agen yang mengeksekusi alur kerja melalui perangkat eksternal. Hubungan antarkomponen digunakan untuk mendasari rancangan eksperimen pada Bab IV. Pernyataan tentang manfaat metode merujuk pada penelitian terdahulu; besarnya manfaat pada sistem yang diusulkan masih harus diuji.
 
 \section{Model Bahasa dan Arsitektur \textit{Transformer}}
-Model bahasa modern dibangun di atas arsitektur \textit{transformer} yang mengandalkan mekanisme \textit{self-attention} untuk menangkap keterkaitan antar-token dalam suatu urutan \citep{minaee2024llmsurvey}. Inti mekanisme tersebut dirumuskan pada Persamaan \ref{eq:attention}, dengan $Q$, $K$, dan $V$ berturut-turut matriks \textit{query}, \textit{key}, dan \textit{value}, serta $d_k$ dimensi \textit{key}.
-
+Model bahasa autoregresif memodelkan probabilitas urutan token $y=(y_1,\ldots,y_T)$ dengan mengondisikan setiap token pada token sebelumnya dan masukan $x$, sebagaimana Persamaan \ref{eq:autoregressive}. Prediksi token yang mungkin muncul tidak dengan sendirinya menjamin kebenaran faktual ataupun keberhasilan tindakan yang dinyatakan dalam teks \citep{minaee2024llmsurvey}.
 \begin{equation}
-    \text{Attention}(Q, K, V) = \text{softmax}\left( \frac{QK^\top}{\sqrt{d_k}} \right) V
+    p_{\theta}(y\mid x)=\prod_{t=1}^{T}p_{\theta}(y_t\mid x,y_{<t})
+    \label{eq:autoregressive}
+\end{equation}
+Di sini, $\theta$ menyatakan parameter model dan $y_{<t}$ adalah token keluaran sebelum posisi $t$. Pada penggunaan agen, $x$ dapat memuat instruksi pengguna, definisi perangkat, konteks dokumen, dan riwayat pengamatan.
+
+Arsitektur \textit{transformer} menggunakan mekanisme \textit{attention} untuk menggabungkan informasi antarposisi dalam urutan \citep{vaswani2017attention}. Bentuk \textit{scaled dot-product attention} ditunjukkan pada Persamaan \ref{eq:attention}.
+\begin{equation}
+    \operatorname{Attention}(Q,K,V)
+    =\operatorname{softmax}\left(\frac{QK^{\top}}{\sqrt{d_k}}+M\right)V
     \label{eq:attention}
 \end{equation}
-
-Model bahasa berskala besar (\gls{llm}) dilatih pada korpus teks masif sehingga menyimpan pengetahuan dalam parameternya dan menunjukkan kemampuan generalisasi yang kuat, namun dengan biaya komputasi dan kebutuhan memori yang tinggi \citep{minaee2024llmsurvey}.
+Matriks $Q$, $K$, dan $V$ berturut-turut merupakan proyeksi \textit{query}, \textit{key}, dan \textit{value}; $d_k$ adalah dimensi \textit{key}. Pada \textit{self-attention}, ketiganya berasal dari representasi urutan yang sama. $M$ merupakan matriks \textit{mask}; pada \textit{decoder} autoregresif, elemen yang menghubungkan suatu posisi ke token masa depan diisi $-\infty$, sedangkan posisi yang boleh diakses diisi nol. Dengan demikian, token keluaran tidak mengakses token berikutnya saat diprediksi. Operasi \textit{softmax} diterapkan per baris. \textit{Multi-head attention} menjalankan beberapa proyeksi ini secara paralel, lalu menggabungkan hasilnya \citep{vaswani2017attention}.
 
 \section{Small Language Model}
-\gls{slm} adalah model bahasa dengan jumlah parameter relatif kecil (umumnya ratusan juta hingga beberapa miliar) sehingga dapat dijalankan pada perangkat keras terbatas atau secara lokal \citep{wang2025slmsurvey}. Sebagai gambaran, \gls{slm} terbuka seperti TinyLlama berukuran 1,1 miliar parameter \citep{zhang2024tinyllama} dan Phi-3-mini 3,8 miliar parameter \citep{abdin2024phi3}, jauh lebih kecil dibanding \gls{llm} seperti GPT-3 yang berukuran 175 miliar parameter \citep{hu2022lora}. Perbandingan ukuran ini diilustrasikan pada Gambar \ref{fig:ukuran-model}.
+Istilah \gls{slm} merujuk pada model bahasa yang relatif kecil dibandingkan model berskala besar, tetapi belum memiliki satu batas jumlah parameter yang disepakati untuk semua penggunaan \citep{wang2025slmsurvey}. Jumlah parameter merupakan salah satu indikator kebutuhan sumber daya, bukan ukuran tunggal kemampuan atau latensi. Arsitektur, panjang konteks, presisi numerik, ukuran \textit{batch}, dan perangkat keras turut memengaruhi penerapannya.
 
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}
-    \begin{axis}[
-        ybar,
-        width=0.9\textwidth, height=6.2cm,
-        ylabel={Jumlah parameter (miliar)},
-        symbolic x coords={TinyLlama, Phi-3-mini, Qwen2.5-7B, GPT-3},
-        xtick=data,
-        nodes near coords,
-        ymin=0, ymax=200,
-        bar width=20pt,
-        enlarge x limits=0.22,
-    ]
-    \addplot coordinates {(TinyLlama,1.1) (Phi-3-mini,3.8) (Qwen2.5-7B,7) (GPT-3,175)};
-    \end{axis}
-    \end{tikzpicture}
-    \caption{Perbandingan jumlah parameter \gls{slm} terhadap \gls{llm} berskala besar (sumber: publikasi masing-masing model).}
-    \label{fig:ukuran-model}
-\end{figure}
+Contoh model yang relevan ialah TinyLlama dengan 1,1 miliar parameter \citep{zhang2024tinyllama} dan Phi-3-mini dengan 3,8 miliar parameter \citep{abdin2024phi3}. Keluarga Qwen2.5 juga menyediakan beberapa ukuran model terbuka sehingga memungkinkan pemilihan ukuran yang sesuai dengan sumber daya penelitian \citep{qwen2024qwen25}. Ukuran-ukuran ini berasal dari laporan model, bukan hasil pengukuran penelitian ini. Model final dipilih melalui kelayakan perangkat keras dan evaluasi validasi yang ditetapkan dalam metodologi.
 
-Keunggulan utama \gls{slm} adalah biaya inferensi rendah, latensi kecil, dan kemampuan berjalan tanpa ketergantungan layanan awan sehingga menjaga privasi data; konsekuensinya, kapasitas penalaran dan pengetahuan internalnya lebih terbatas dibanding model besar \citep{wang2025slmsurvey}.
+Model berukuran kecil berpotensi menekan kebutuhan memori dan memungkinkan pemrosesan lokal. Namun, peningkatan efisiensi maupun keterbatasan kemampuan harus dinilai pada tugas yang sama; model kecil yang diadaptasi untuk tugas tertentu dapat memiliki perilaku berbeda dari model kecil tanpa adaptasi \citep{wang2025slmsurvey,erdogan2024tinyagent}. Penerapan lokal memberi kendali terhadap lokasi pemrosesan, sedangkan perlindungan data tetap bergantung pada konfigurasi layanan, pencatatan, dan perangkat yang dipanggil.
 
 \section{Parameter-Efficient Fine-Tuning dan LoRA}
-\gls{peft} adalah keluarga teknik yang mengadaptasi model terlatih dengan hanya memperbarui sebagian kecil parameter, sementara sebagian besar bobot dibekukan \citep{ding2023delta}. \gls{lora} \citep{hu2022lora} memodelkan pembaruan bobot terlatih $W_0 \in \mathbb{R}^{d \times k}$ sebagai hasil perkalian dua matriks berperingkat rendah (Persamaan \ref{eq:lora}), dengan $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$, dan peringkat $r \ll \min(d,k)$.
-
+\gls{peft} merupakan keluarga metode adaptasi yang hanya memperbarui sebagian kecil parameter, sementara sebagian besar bobot pralatih tetap dibekukan \citep{ding2023delta}. \gls{lora} memparameterkan perubahan suatu matriks bobot melalui dua matriks berperingkat rendah \citep{hu2022lora}. Untuk $W_0\in\mathbb{R}^{d\times k}$, $A\in\mathbb{R}^{r\times k}$, dan $B\in\mathbb{R}^{d\times r}$, bentuk yang memasukkan faktor penskalaan adalah:
 \begin{equation}
-    h = W_0 x + \Delta W x = W_0 x + B A x
+    h=W_0x+\Delta Wx
+      =W_0x+\frac{\alpha}{r}BAx,
+    \qquad r\ll\min(d,k).
     \label{eq:lora}
 \end{equation}
+$r$ menyatakan peringkat adaptasi dan $\alpha$ faktor penskalaan. Pada matriks tersebut, jumlah parameter adaptasi adalah $r(d+k)$, dibandingkan $dk$ parameter jika seluruh $W_0$ dilatih. Perbandingan ini hanya berlaku pada matriks sasaran; jumlah parameter terlatih seluruh model juga dipengaruhi jumlah dan jenis modul yang diberi LoRA. Peringkat lebih tinggi memberi kapasitas adaptasi lebih besar sekaligus menambah parameter yang harus dilatih; pengaruhnya terhadap kinerja perlu diuji, bukan diasumsikan selalu meningkat \citep{hu2022lora,mao2024lorasurvey}.
 
-Karena hanya $A$ dan $B$ yang dilatih, jumlah parameter yang diperbarui jauh lebih kecil daripada \textit{fine-tuning} penuh, tanpa menambah latensi inferensi karena $BA$ dapat digabungkan kembali ke $W_0$ saat penerapan \citep{hu2022lora}. Varian QLoRA menambahkan kuantisasi 4-bit pada bobot dasar untuk menekan kebutuhan memori \citep{dettmers2023qlora}.
+Dalam penyetelan instruksi, data berupa pasangan masukan dan respons rujukan. Untuk tugas agen, respons dapat berisi nama perangkat beserta argumen terstruktur. Objektif pelatihan memaksimalkan kemungkinan token respons rujukan berdasarkan masukan, dengan pembaruan dibatasi pada parameter adaptasi. Mutu respons rujukan dan kesesuaian data dengan tugas agen menjadi bagian penting dari rancangan data \citep{wang2023selfinstruct,erdogan2024tinyagent}.
+
+Pada penerapan yang mendukung \textit{merging}, pembaruan LoRA dapat digabungkan menjadi $W'=W_0+\frac{\alpha}{r}BA$ sebelum inferensi. Dalam kondisi ini tidak diperlukan cabang perkalian matriks LoRA tambahan pada tiap pemanggilan model \citep{hu2022lora}. Pernyataan tersebut tidak berarti setiap implementasi LoRA mempunyai latensi identik: adaptor yang tidak digabungkan, perpindahan adaptor, presisi numerik, dan mesin inferensi tetap harus dicatat dan diukur. QLoRA menggunakan bobot dasar yang dibekukan dalam representasi 4-bit, dengan perhitungan untuk melatih adaptor berpresisi lebih tinggi, sehingga terutama ditujukan untuk mengurangi kebutuhan memori pelatihan \citep{dettmers2023qlora}. Penghematan memori itu tidak boleh langsung ditafsirkan sebagai percepatan inferensi.
 
 \section{Retrieval-Augmented Generation}
-\gls{rag} memadukan kemampuan generatif model bahasa (memori parametrik) dengan basis pengetahuan eksternal yang diambil saat inferensi (memori non-parametrik) \citep{lewis2020rag}. Alurnya terdiri atas tiga tahap: (1) \textit{retrieval}, pengambilan dokumen relevan menggunakan representasi vektor; (2) \textit{augmentation}, penggabungan dokumen ke dalam \textit{prompt}; dan (3) \textit{generation}, penghasilan jawaban berdasarkan konteks tersebut \citep{gao2023ragsurvey}. Pendekatan ini memungkinkan pembaruan pengetahuan tanpa pelatihan ulang dan mengurangi halusinasi.
+\gls{rag} menggabungkan model generatif dengan sumber informasi eksternal yang diambil sesuai masukan \citep{lewis2020rag}. Pada bentuk \textit{retrieve-then-generate}, dokumen dipecah menjadi unit yang dapat diindeks, kandidat diambil berdasarkan kueri, dan konteks terpilih disertakan saat model menghasilkan respons \citep{gao2023ragsurvey}. Prosedur ini memungkinkan pembaruan isi indeks tanpa melatih ulang parameter model.
+
+Untuk \textit{dense retrieval}, kueri $q$ dan potongan dokumen $d$ dipetakan menjadi vektor. Salah satu ukuran kemiripan yang dapat digunakan ialah \textit{cosine similarity}, seperti pada Persamaan \ref{eq:cosine}, untuk vektor tidak nol.
+\begin{equation}
+    s_{\mathrm{ret}}(q,d)=
+    \frac{e_q(q)^{\top}e_d(d)}{\lVert e_q(q)\rVert_2\lVert e_d(d)\rVert_2}
+    \label{eq:cosine}
+\end{equation}
+$e_q$ dan $e_d$ menyatakan fungsi penyandi kueri dan dokumen. Pilihan ukuran kemiripan harus mengikuti model penyandi dan konfigurasi indeks; tidak semua \textit{retriever} menggunakan kosinus. Granularitas dokumen dan pemisahan potongan turut memengaruhi informasi yang dapat ditemukan \citep{chen2024densex}.
+
+Konteks yang ditemukan dapat memperkuat keterlacakan jawaban terhadap dokumen, tetapi \gls{rag} tidak menjamin respons bebas halusinasi. Kegagalan dapat timbul ketika bukti tidak ditemukan, dokumen tidak relevan atau keliru, atau model gagal menggunakan bukti yang tersedia. Pengujian RGB menunjukkan masalah ketahanan terhadap informasi salah dan penolakan ketika bukti tidak memadai pada model-model yang diuji \citep{chen2024ragbench}. Oleh karena itu, kualitas \textit{retrieval}, dukungan bukti untuk jawaban, dan keberhasilan tindakan agen perlu dinilai sebagai aspek yang berbeda.
 
 \section{Re-ranking}
-\gls{reranking} adalah tahap menyusun ulang peringkat dokumen hasil \textit{retrieval} awal agar dokumen paling relevan menempati posisi teratas sebelum diberikan ke model generatif. Tahap ini penting karena model bahasa, khususnya yang berukuran kecil dengan konteks terbatas, terbukti tidak robust memanfaatkan informasi yang terletak di tengah konteks panjang \citep{liu2024lostmiddle}. \gls{reranking} dapat dilakukan dengan model terlatih khusus \citep{ren2021rocketqav2} maupun dengan memanfaatkan model bahasa sebagai pemeringkat \textit{listwise} \citep{sun2023rankgpt}.
+\gls{reranking} memberikan penilaian lanjutan terhadap himpunan kandidat dari \textit{retrieval} tahap pertama. Jika $C_k(q)$ merupakan $k$ kandidat, maka konteks yang diteruskan dapat dinyatakan sebagai:
+\begin{equation}
+    C_{k'}(q)=\operatorname{Top}_{k'}
+    \bigl(C_k(q);s_{\mathrm{rank}}(q,\cdot)\bigr),\qquad k'\leq k.
+    \label{eq:reranking}
+\end{equation}
+Notasi $\operatorname{Top}_{k'}$ di sini mengembalikan dokumen beserta urutannya menurut skor tertinggi. Setelah pemilihan dokumen, pengemasan konteks tetap dibatasi anggaran token yang tersedia. \textit{Re-ranker} tidak dapat memulihkan bukti yang sama sekali tidak masuk dalam $C_k(q)$.
 
-\section{AI Agent}
-\gls{ai} \textit{agent} berbasis model bahasa adalah sistem yang menggunakan model bahasa sebagai \textit{controller} untuk menalar, merencanakan, dan berinteraksi dengan lingkungan melalui \textit{tool} eksternal guna menyelesaikan tugas \citep{wang2024agentsurvey}. Komponen pentingnya mencakup pemanggilan \textit{tool}/\gls{api} \citep{schick2023toolformer} dan penalaran bertahap \citep{yao2023tot}. Dalam konteks \gls{workflow}, agen memetakan instruksi pengguna menjadi rangkaian tindakan terotomasi sehingga akurasi model dalam memahami instruksi dan memilih tindakan yang tepat menjadi faktor kritis.
+Pada pendekatan \textit{cross-encoder}, pasangan kueri dan dokumen diproses bersama untuk menghasilkan skor relevansi. Pendekatan ini digunakan pada sistem pengambilan dan pemeringkatan seperti RocketQAv2 \citep{ren2021rocketqav2}. Sebaliknya, pemeringkatan \textit{listwise} berbasis model bahasa memproses beberapa kandidat dan menghasilkan urutan identitas dokumen \citep{sun2023rankgpt,ma2023lrl}. Keluaran urutan tersebut perlu diperiksa untuk mendeteksi identitas yang hilang, berulang, atau tidak termasuk kandidat.
 
-\section{Workflow Automation dan n8n}
-Otomatisasi alur kerja (\gls{workflow}) adalah perancangan rangkaian tugas yang berjalan otomatis untuk menyelesaikan suatu proses. Pada penelitian ini, \gls{slm} teroptimasi diintegrasikan sebagai mesin penalaran agen di dalam platform \textbf{n8n}\footnote{\url{https://n8n.io}}, sebuah platform otomatisasi alur kerja sumber terbuka berbasis \textit{node} visual (\textit{low-code}). n8n memungkinkan perangkaian \textit{trigger}, pemanggilan \gls{api}/\textit{tool}, dan pemanggilan model bahasa (termasuk model lokal) ke dalam satu alur kerja yang dapat dijalankan secara \textit{self-hosted}. Karakteristik ini menjadikan n8n sesuai sebagai lingkungan pengujian agen yang nyata sekaligus menjaga privasi data karena dapat berjalan sepenuhnya di infrastruktur lokal.
+Pemeringkatan lebih baik dapat membantu menempatkan bukti yang berguna dalam konteks terbatas. Temuan \textit{lost in the middle} menunjukkan bahwa posisi informasi memengaruhi pemanfaatan konteks panjang pada model dan tugas yang diuji \citep{liu2024lostmiddle}; temuan itu tidak membuktikan semua \gls{slm} memiliki pola kegagalan identik. Selain itu, dokumen dengan skor individual tinggi dapat redundan, sehingga relevansi individual berbeda dari kegunaan himpunan konteks \citep{lee2025setr}. Penambahan pemeringkatan juga memerlukan komputasi; manfaat terhadap keberhasilan agen harus dibandingkan dengan tambahan latensinya.
+
+\section{AI Agent dan Keberhasilan Alur Kerja}
+Agen berbasis model bahasa menggunakan model sebagai bagian pengendali untuk memilih tindakan dan berinteraksi dengan lingkungan melalui perangkat eksternal \citep{wang2024agentsurvey}. Pemanggilan perangkat mencakup penentuan perangkat yang dipakai, argumen, dan penggunaan hasilnya untuk keputusan berikutnya, sebagaimana diteliti pada Toolformer \citep{schick2023toolformer}. TinyAgent menunjukkan penerapan adaptasi model kecil dan pengambilan deskripsi perangkat untuk tugas pemanggilan fungsi pada lingkungan yang ditelitinya \citep{erdogan2024tinyagent}.
+
+Satu episode tugas terdiri atas instruksi awal, pengamatan keadaan, pemilihan tindakan, pemeriksaan argumen, eksekusi perangkat, pembacaan hasil, dan penghentian ketika kriteria tugas terpenuhi atau batas eksekusi tercapai. Rangkaian itu dapat menghasilkan teks yang tampak benar tetapi tindakan yang gagal, misalnya nama perangkat tepat namun argumen salah, atau panggilan berhasil tetapi keadaan akhir belum memenuhi tujuan. Karena itu, keberhasilan alur kerja perlu ditentukan dari keadaan akhir yang teramati dan aturan penilaian yang ditetapkan sebelum pengujian. Kualitas jawaban teks merupakan ukuran pendukung, bukan pengganti keberhasilan eksekusi.
+
+Dalam sistem usulan, LoRA ditujukan untuk adaptasi perilaku keluaran terhadap tugas, RAG untuk memasok informasi eksternal, dan \textit{re-ranking} untuk memilih serta mengurutkan konteks kandidat. Ketiganya bekerja pada bagian berbeda dari proses agen. Dampak gabungannya merupakan pertanyaan empiris; keberadaan komponen tersebut saja belum membuktikan peningkatan atau sinergi.
+
+\section{Otomatisasi Alur Kerja dan n8n}
+n8n merupakan platform otomatisasi alur kerja dengan penyusunan \textit{node} visual dan dukungan \textit{self-hosting}. Dokumentasi resminya menyediakan pilihan penerapan pada infrastruktur sendiri.\footnote{Dokumentasi resmi: \url{https://docs.n8n.io/hosting/}, diakses 8 Oktober 2026.} Kode n8n tersedia dengan model lisensi \textit{fair-code}/\textit{source-available}.\footnote{Penjelasan penyedia: \url{https://blog.n8n.io/announcing-new-sustainable-use-license/}, diakses 8 Oktober 2026.}
+
+Dalam penelitian ini, n8n menjadi lingkungan orkestrasi untuk meneruskan instruksi, memanggil layanan model dan perangkat, serta mencatat hasil eksekusi. Kemampuan \textit{self-hosting} mendukung pengendalian lokasi pemrosesan, tetapi pemanggilan layanan eksternal tetap dapat mengirimkan data keluar. Karena itu, batas komponen lokal dan eksternal harus dinyatakan dalam konfigurasi eksperimen. Ekspor alur kerja, versi platform, konfigurasi perangkat, dan pencatatan eksekusi diperlukan agar hasil dapat ditelusuri.
 
 \section{Justifikasi Pemilihan Pendekatan}
-Subbab ini menjelaskan alasan pemilihan tiap pendekatan dibandingkan alternatifnya, sebagai dasar pertanggungjawaban metodologis penelitian.
-
 \subsection{Pemilihan LoRA}
-Tabel \ref{tab:justif-lora} membandingkan \gls{lora} dengan alternatif \gls{finetuning}. \gls{lora} dipilih karena menyeimbangkan efisiensi parameter dan memori \textbf{tanpa menambah latensi inferensi}, sebab matriks adaptasi dapat digabungkan kembali ke bobot dasar \citep{hu2022lora}. Hal ini krusial bagi \gls{slm} lokal yang mengutamakan kecepatan respons. \textit{Fine-tuning} penuh terlalu mahal dan menghasilkan salinan model utuh per tugas \citep{ding2023delta}; \textit{adapter} dan \textit{prompt/prefix tuning} menambah latensi atau kurang stabil \citep{hu2023llmadapters, ding2023delta}; sedangkan QLoRA—yang sangat hemat memori melalui kuantisasi \citep{dettmers2023qlora}—dipertimbangkan sebagai opsi pelengkap apabila memori \gls{gpu} sangat terbatas.
-
+LoRA dipilih sebagai teknik adaptasi utama karena membatasi parameter yang dilatih dan dapat digabungkan ke bobot dasar pada penerapan yang mendukungnya \citep{hu2022lora}. Tabel \ref{tab:justif-lora} merangkum perbedaan mekanisme; tabel tersebut bukan hasil pengukuran komparatif penelitian ini. Kajian \gls{peft} juga menunjukkan bahwa tidak ada satu metode yang selalu unggul pada seluruh tugas \citep{ding2023delta}.
 \begin{table}[H]
-    \centering
-    \caption{Perbandingan LoRA dengan Alternatif Fine-Tuning}
-    \label{tab:justif-lora}
-    \resizebox{\linewidth}{!}{
-    \begin{tabular}{lllll}
-        \toprule
-        \textbf{Pendekatan} & \textbf{Parameter dilatih} & \textbf{Kebutuhan memori} & \textbf{Latensi inferensi} & \textbf{Catatan} \\
-        \midrule
-        \textit{Full fine-tuning} & Seluruh parameter & Sangat besar & Tetap & Mahal; satu model utuh per tugas \\
-        \textit{Adapter} & Kecil & Sedang & Bertambah & Lapisan tambahan saat inferensi \\
-        \textit{Prompt/Prefix tuning} & Sangat kecil & Kecil & Bertambah & Kurang stabil untuk tugas kompleks \\
-        QLoRA & Kecil & Sangat kecil & Sedikit \textit{overhead} & Hemat memori (kuantisasi 4-bit) \\
-        \textbf{LoRA (dipilih)} & Kecil & Kecil & \textbf{Tetap} & Seimbang; ekosistem matang \\
-        \bottomrule
-    \end{tabular}
-    }
+\centering
+\caption{Pertimbangan Mekanisme Adaptasi Model}
+\label{tab:justif-lora}
+\begin{tabular}{p{0.22\linewidth}p{0.32\linewidth}p{0.34\linewidth}}
+\toprule
+\textbf{Pendekatan} & \textbf{Bagian yang dilatih} & \textbf{Pertimbangan penerapan} \\
+\midrule
+\textit{Full fine-tuning} & Seluruh parameter model & Penyimpanan gradien dan keadaan pengoptimal lebih besar \\
+\textit{Adapter} & Modul tambahan & Modul tetap dijalankan saat inferensi \\
+\textit{Prompt/prefix tuning} & Representasi prompt atau prefiks & Memengaruhi panjang konteks atau keadaan perhatian \\
+LoRA & Matriks adaptasi berperingkat rendah & Dapat digabungkan ke bobot dasar \\
+QLoRA & Adaptor LoRA; bobot dasar 4-bit dibekukan & Mengurangi memori pelatihan; latensi bergantung implementasi \\
+\bottomrule
+\end{tabular}
 \end{table}
+Perbandingan mekanisme mengacu pada \citet{ding2023delta,hu2022lora,dettmers2023qlora}. Apabila QLoRA dipakai karena keterbatasan memori, presisi dan mesin inferensi harus dikendalikan agar pengaruh kuantisasi tidak tertukar dengan pengaruh adaptasi.
 
-\subsection{Pemilihan RAG}
-Untuk menyuntikkan pengetahuan eksternal ke \gls{slm}, \gls{rag} dipilih dibandingkan menanam pengetahuan melalui \textit{fine-tuning} atau memasukkan seluruh dokumen ke konteks panjang (Tabel \ref{tab:justif-rag}). \citet{ovadia2024ftrag} menunjukkan secara empiris bahwa \gls{rag} konsisten mengungguli \textit{unsupervised fine-tuning} dalam injeksi pengetahuan, baik untuk pengetahuan lama maupun baru. Pendekatan konteks panjang rentan terhadap fenomena \textit{lost in the middle} \citep{liu2024lostmiddle}, terutama pada \gls{slm}. \gls{rag} memungkinkan pembaruan pengetahuan tanpa pelatihan ulang dan mengurangi halusinasi \citep{lewis2020rag, gao2023ragsurvey}, sementara penambahan \gls{reranking} memastikan konteks paling relevan diberikan kepada model.
+\subsection{Pemilihan RAG dan Re-ranking}
+RAG dipilih karena pengetahuan dokumen dapat diperbarui melalui indeks tanpa perubahan bobot model. \citet{ovadia2024ftrag} melaporkan keunggulan RAG dibandingkan \textit{unsupervised fine-tuning} untuk injeksi pengetahuan pada konfigurasi yang mereka uji. Hasil tersebut mendukung pemisahan fungsi adaptasi perilaku dan akses pengetahuan, tetapi tidak menetapkan RAG selalu lebih unggul dalam semua tugas agen.
 
-\begin{table}[H]
-    \centering
-    \caption{Perbandingan RAG dengan Alternatif Injeksi Pengetahuan}
-    \label{tab:justif-rag}
-    \resizebox{\linewidth}{!}{
-    \begin{tabular}{llll}
-        \toprule
-        \textbf{Pendekatan} & \textbf{Pembaruan pengetahuan} & \textbf{Risiko halusinasi} & \textbf{Catatan} \\
-        \midrule
-        \textit{Fine-tuning} pengetahuan & Perlu latih ulang & Tinggi & Sulit menyerap fakta baru \citep{ovadia2024ftrag} \\
-        Konteks panjang (semua dokumen) & Dinamis & Sedang--tinggi & Rentan \textit{lost in the middle} \citep{liu2024lostmiddle} \\
-        \textbf{RAG + re-ranking (dipilih)} & Dinamis tanpa latih ulang & Rendah & \textit{Grounding} + konteks paling relevan \\
-        \bottomrule
-    \end{tabular}
-    }
-\end{table}
+Memasukkan seluruh dokumen ke konteks langsung merupakan alternatif ketika ukuran korpus dan kapasitas konteks memungkinkan. RAG menyeleksi konteks sebelum generasi, sedangkan \textit{re-ranking} menambahkan penilaian lanjutan atas kandidat. Pilihan ini membawa risiko kehilangan bukti pada pengambilan awal dan tambahan latensi pemeringkatan. Dengan demikian, alasan penggunaan RAG dan \textit{re-ranking} diuji melalui ablasi yang membandingkan keberhasilan tugas, kualitas konteks, dan efisiensi, tanpa menetapkan tingkat halusinasi tertentu sebelum eksperimen.
 
-\subsection{Pemilihan Platform n8n}
-Sebagai lingkungan \gls{workflow} agen, n8n dipilih dibandingkan kerangka kerja berbasis kode maupun \textit{low-code} lain (Tabel \ref{tab:justif-n8n}). Pertimbangan utamanya adalah kemampuan \textit{self-hosted} yang selaras dengan tujuan privasi dan penerapan lokal penelitian ini, antarmuka visual berbasis \textit{node} yang memudahkan perancangan serta reprodusibilitas alur kerja, dan pustaka integrasi yang luas termasuk dukungan pemanggilan model lokal. Justifikasi ini bersifat praktis/teknis mengingat platform-platform tersebut merupakan perkakas rekayasa, bukan objek penelitian akademik.
-
-\begin{table}[H]
-    \centering
-    \caption{Perbandingan n8n dengan Platform Orkestrasi Alternatif}
-    \label{tab:justif-n8n}
-    \resizebox{\linewidth}{!}{
-    \begin{tabular}{llll}
-        \toprule
-        \textbf{Platform} & \textbf{Jenis} & \textbf{Self-host} & \textbf{Antarmuka} \\
-        \midrule
-        LangChain / LangGraph & Pustaka kode & Ya & Berbasis kode \\
-        AutoGen / CrewAI & Kerangka multi-agen (kode) & Ya & Berbasis kode \\
-        Dify / Flowise & \textit{Low-code} & Ya & Visual \\
-        \textbf{n8n (dipilih)} & Otomasi alur kerja \textit{low-code} & \textbf{Ya} & Visual \textit{node-based} \\
-        \bottomrule
-    \end{tabular}
-    }
-\end{table}
+\subsection{Pemilihan n8n}
+n8n dipilih sebagai lingkungan rekayasa karena alur visual, dukungan layanan yang dapat dijalankan sendiri, dan kemampuan menyimpan konfigurasi alur kerja sesuai kebutuhan pengujian. Pemilihan ini merupakan keputusan implementasi, bukan klaim bahwa n8n secara ilmiah lebih akurat daripada kerangka agen lainnya. Platform dan logika eksekusinya dibuat tetap antarkonfigurasi agar perbedaan hasil terutama dapat dianalisis terhadap perlakuan model dan pengambilan konteks.

@@ -1,0 +1,10 @@
+apa.csl
+Title: APA Style 7th edition
+Source: https://raw.githubusercontent.com/citation-style-language/styles/master/apa.csl
+Retrieved: 8 October 2026
+Upstream project: https://github.com/citation-style-language/styles
+License declared in the file: Creative Commons Attribution-ShareAlike 3.0
+License URL: https://creativecommons.org/licenses/by-sa/3.0/
+Authors named in the file include Brenton M. Wiernik and Andrew Dunning.
+The file is distributed unchanged, with its embedded attribution and license notice.
+Used by export_review.py for the Word review copy.

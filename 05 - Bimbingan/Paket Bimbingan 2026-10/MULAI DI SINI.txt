@@ -1,0 +1,32 @@
+PAKET BIMBINGAN TESIS - REVISI 8 OKTOBER 2026
+Aditya Nurrohman | 25/574386/PPA/07244
+
+1. Proposal Tesis - Bimbingan 2026-10-08.pdf
+   Naskah utama 51 halaman. PDF LaTeX adalah acuan tata halaman.
+2. Proposal Tesis - Bimbingan 2026-10-08.docx
+   Salinan untuk komentar; isi berasal dari sumber yang sama, tata halaman berbeda.
+3. Panduan Bimbingan.pdf
+   Empat halaman: ringkasan, koreksi penting, keputusan bimbingan, latihan tanya jawab.
+4. Laporan Audit Sumber.html
+   Buka dengan browser. Memuat tautan sumber primer serta batas kedalaman verifikasi.
+5. Sumber LaTeX - 2026-10-08.zip
+   Sumber aktif untuk kompilasi lokal atau unggah manual ke Overleaf.
+
+YANG SUDAH DIKERJAKAN
+Bab I-V, abstrak Indonesia/Inggris, diagram, matriks enam kondisi, endpoint TCR,
+kontrol kebocoran, rencana statistik, jadwal relatif, dan metadata referensi direvisi.
+44 entri bibliografi diaudit; 32 disitasi dalam naskah aktif. Kompilasi dan integritas
+sitasi, referensi silang, glosarium, serta tampilan sampel diperiksa.
+
+YANG MASIH MENJADI KEPUTUSAN BIMBINGAN
+Domain/bahasa, sumber dan izin data, penelaah kedua, model/perangkat, kelayakan pilot,
+target sampel dan ketelitian statistik, tenggat bootcamp/seminar, serta gaya sitasi akhir.
+Usulan di naskah bukan keputusan yang telah disetujui. Tidak ada hasil eksperimen
+atau data lapangan baru dalam paket ini. Akurasi mutlak dan persetujuan pembimbing
+tidak dijanjikan; batas bukti ditulis dalam audit.
+
+VERIFIKASI
+verifikasi-akhir.json berisi hasil pemeriksaan artefak.
+audit-struktur.json berisi hash sumber saat kompilasi.
+MANIFEST-SHA256.json memungkinkan pemeriksaan perubahan berkas.
+Arsip sebelum revisi berada di 07 - Arsip/sebelum-bimbingan-2026-10-08/ pada workspace.

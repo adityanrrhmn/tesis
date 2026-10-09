@@ -52,7 +52,7 @@ Isi field berikut (jangan ubah struktur, hanya nilainya):
 | Orientasi | Portrait; Landscape diizinkan untuk tabel/gambar lebar |
 
 ## Sitasi & Daftar Pustaka
-- **Mesin sitasi LaTeX:** `natbib` + gaya `natbib.bst` → format **penulis–tahun** (mis. `(Finnen, 1987)`). **Kompatibel dengan APA-7** (pilihan tesis ini).
+- **Mesin sitasi LaTeX:** `natbib` + gaya `natbib.bst` → format **penulis–tahun** (mis. `(Finnen, 1987)`). **Catatan audit 8 Oktober 2026:** kelas proposal yang tersimpan sebenarnya memanggil `apalike`, sehingga keluaran penulis-tahun belum boleh dianggap memenuhi APA-7 secara penuh. Gaya akhir perlu diselaraskan dengan arahan prodi/pembimbing.
 - Perintah: `\citep{kunci}` → (Penulis, Tahun); `\citet{kunci}` → Penulis (Tahun).
 - Sumber: file **`referensi.bib`** di dalam folder proyek LaTeX. Idealnya di-*auto-export* dari **Zotero (Better BibTeX)** agar selalu sinkron.
 - Kategori sumber: Buku, Jurnal, Prosiding, Skripsi/Tesis/Disertasi, Laporan Penelitian, Surat Kabar, Artikel Internet.

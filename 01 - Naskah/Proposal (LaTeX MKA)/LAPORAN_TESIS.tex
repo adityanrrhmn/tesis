@@ -6,7 +6,7 @@
 % 
 % -----------------------------------------------------------------------
 
-\documentclass[ugmtesis]{ugmtesis}
+\documentclass[proposal]{ugmtesis}
 
 \input{ADDITIONAL_PACKAGES}
 \input{CONFIG_TESIS}
@@ -25,8 +25,8 @@
 % Halaman judul
 \titlepageind 
 
-% Halaman Persetujuan
-\approvalpage
+% Draf bimbingan: jangan memasukkan formulir contoh yang menyatakan pengesahan.
+\input{Contents/Status_Bimbingan}
 
 %-----------------------------------------------------------------
 % Daftar Isi
@@ -78,14 +78,10 @@
 %-----------------------------------------------------------------
 % Daftar Kode Program
 %-----------------------------------------------------------------
-\newpage
-\phantomsection
-% \renewcommand{\thechapter}{\arabic{chapter}}
+% Daftar kode program diaktifkan ketika naskah memuat listing.
 \renewcommand{\thelstlisting}{\thechapter.\arabic{lstlisting}}
 \renewcommand\lstlistingname{Kode Program}
 \renewcommand\lstlistlistingname{DAFTAR KODE PROGRAM}
-\addcontentsline{toc}{chapter}{DAFTAR KODE PROGRAM}
-\lstlistoflistings
 
 
 %-----------------------------------------------------------------
@@ -117,9 +113,14 @@
 %-----------------------------------------------------------------
 %Disini awal masukan Intisari
 %-----------------------------------------------------------------
+% Pertahankan penomoran Romawi sampai abstract Inggris selesai.
+\renewcommand{\endabstractind}{\par\vfil\null\end{singlespace}\selectlanguage{bahasa}\clearpage}
 \begin{abstractind}
 	\input{Contents/Abstrak_ID}
 \end{abstractind}
+\begin{abstracteng}
+    \input{Contents/Abstract_EN}
+\end{abstracteng}
 %-----------------------------------------------------------------
 %Disini akhir masukan Intisari
 %-----------------------------------------------------------------
@@ -140,11 +141,11 @@
 \input{Contents/BAB_3}
 
 \chapter{METODOLOGI PENELITIAN}
-\label{ANALISIS DAN PERANCANGAN SISTEM}
+\label{METODOLOGI PENELITIAN}
 \input{Contents/BAB_4}
 
 \chapter{JADWAL PENELITIAN}
-\label{IMPLEMENTASI SISTEM}
+\label{JADWAL PENELITIAN}
 \input{Contents/BAB_5}
 
 

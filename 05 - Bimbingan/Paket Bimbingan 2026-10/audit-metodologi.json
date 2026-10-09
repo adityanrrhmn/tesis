@@ -1,0 +1,59 @@
+{
+  "tanggal_audit": "2026-10-08",
+  "lingkup": ["01 - Naskah/Proposal (LaTeX MKA)/Contents/BAB_4.tex", "01 - Naskah/Proposal (LaTeX MKA)/Contents/BAB_5.tex"],
+  "status": "Rancangan proposal untuk bimbingan; bukan hasil eksperimen atau keputusan pembimbing",
+  "dasar_lokal": ["CLAUDE.md", "05 - Bimbingan/2026-06 Bimbingan - Persetujuan Lanjut Proposal.md", "05 - Bimbingan/Presentasi/Analisis PPT Proposal.md", "Proposal Contents/BAB_1.tex sampai BAB_4.tex sebelum revisi"],
+  "temuan_dan_perbaikan": [
+    {"temuan": "Lima kondisi lama tidak memiliki LoRA + dense RAG tanpa reranking.", "perbaikan": "Enam kondisi faktorial 2 x 3: K1 none/noLoRA, K2 none/LoRA, K3 dense/noLoRA, K4 reranked/noLoRA, K5 dense/LoRA, K6 reranked/LoRA."},
+    {"temuan": "Akurasi dan task completion belum memiliki endpoint yang dapat diperiksa.", "perbaikan": "TCR utama berdasarkan seluruh predikat keadaan akhir, tidak adanya pelanggaran, dan anggaran waktu/giliran. Klaim model selesai saja tidak cukup."},
+    {"temuan": "Tidak ada domain operasional konkret atau batas generalisasi.", "perbaikan": "Usulan dukungan teknis Python berbasis dokumentasi resmi: lookup versi, klasifikasi, jawaban berbukti, routing, simpan draf lokal. Aturan benchmark dirancang, bukan diklaim prosedur resmi Python; tugas bukan tiket produksi."},
+    {"temuan": "Data Alpaca diperlakukan terlalu dekat dengan benchmark agen; diagram proporsi 70/30 tanpa dasar.", "perbaikan": "Alpaca hanya opsi suplemen latih setelah audit; bukan benchmark workflow; proporsi tak berdasar dihapus."},
+    {"temuan": "Korpus RAG, instruksi latih, label QA, dan tool data tidak dibedakan.", "perbaikan": "Empat artefak terpisah dengan manifest provenance, anotasi, dan pemeriksa eksekusi."},
+    {"temuan": "Split baris rawan parafrasa, entitas, dan dokumen bocor.", "perbaikan": "Pemisahan kelompok sumber/kasus/turunan, deduplikasi, train retrieval hanya sumber latih, validasi train+val, indeks uji dokumen gabungan tanpa soal/jawaban/jejak uji."},
+    {"temuan": "Syarat ID sumber dapat merugikan no-RAG secara mekanis.", "perbaikan": "Semua kondisi menerima katalog ringkas ID/judul/versi/URL tanpa isi atau label relevansi; strata prosedural dan kebutuhan pengetahuan dilaporkan terpisah."},
+    {"temuan": "Perbandingan reranking dapat tercampur kueri, korpus, atau konteks.", "perbaikan": "Kueri deterministik sekali; kandidat sama; anggaran konteks dan k-prime sama; adapter sama antar taraf retrieval; satu model utama."},
+    {"temuan": "Seed, anggaran, unit inferensi, dan ketidakpastian belum rinci.", "perbaikan": "Tiga seed usulan; 12N eksekusi unik; maksimal enam pelatihan utama; paired cluster bootstrap; empat kontras utama dengan permutasi kelompok dan Holm; interaksi eksploratif."},
+    {"temuan": "Kelayakan data dan GPU belum dibuktikan.", "perbaikan": "Pilot memori, waktu, ketelitian/daya, dan jam anotasi sebelum pembekuan; angka target bukan data tersedia atau jaminan hasil."},
+    {"temuan": "Self-hosted berpotensi disamakan dengan sepenuhnya lokal.", "perbaikan": "Semua komponen/model/tools lokal; telemetri dinonaktifkan; outbound block dan log jaringan diperiksa; tidak mengklaim sertifikasi privasi."},
+    {"temuan": "Jadwal lama Mei-Februari diklaim disetujui tanpa bukti detail.", "perbaikan": "Jadwal usulan 18 minggu relatif setelah persetujuan; bootcamp Oktober 2026 tanpa tanggal/tenggat rekaan."}
+  ],
+  "angka_usulan_bukan_hasil": {
+    "episode_latih": 600, "episode_validasi": 120, "episode_uji": 240, "episode_pilot_kira_kira": 30,
+    "seed": [17, 42, 2026], "eksekusi_utama_jika_N240": 2880,
+    "rumus_eksekusi_utama": "3N tanpa LoRA + 3 kondisi x 3 seed x N = 12N",
+    "pelatihan_utama_maksimum": 6, "rank_lora": [8, 16], "learning_rate": [0.0001, 0.0002], "epoch_maksimum": 3,
+    "candidate_k": [20, 50], "context_kprime": [3, 5], "anggaran_token_dokumen": 2048,
+    "giliran_maksimum": 8, "token_keluaran_per_giliran_maksimum": 512, "timeout_detik": 180,
+    "selisih_praktis_TCR_poin_persen": 5, "target_daya_belum_dihitung": 0.8,
+    "bootstrap_dan_permutasi": 10000, "jadwal_minggu_relatif": 18
+  },
+  "observasi_perangkat_dari_root": {
+    "tanggal": "2026-10-08", "metode": "Root agent melaporkan hasil nvidia-smi dan WMI pada workspace",
+    "gpu": "NVIDIA GeForce RTX 3050", "vram_mib": 6144,
+    "cpu": "Intel Core i7-10700, 8 core / 16 threads", "ram_gib_kira_kira": 31.9,
+    "batas_klaim": "Inventaris teramati, belum disahkan sebagai mesin eksperimen dan belum diuji untuk LoRA/RAG."
+  },
+  "keputusan_bimbingan_tersisa": [
+    "Persetujuan domain dukungan teknis Python atau alternatif berbasis data organisasi berizin",
+    "Bahasa tugas dan kesesuaian data/model",
+    "Lisensi dan versi korpus; jumlah kelompok independen yang dapat dikurasi",
+    "Ketersediaan penelaah kedua dan jam anotasi",
+    "Checkpoint final, embedding/reranker lokal dan revision hash setelah pilot",
+    "Mesin eksperimen, anggaran komputasi dan apakah perlu QLoRA",
+    "Ukuran sampel serta target ketelitian/daya setelah pilot",
+    "Tanggal bootcamp/bimbingan dan tenggat institusi sebenarnya"
+  ],
+  "sumber_primer_diperiksa": [
+    {"url": "https://arxiv.org/abs/2106.09685", "untuk": "LoRA", "hasil": "Halaman primer terbaca"},
+    {"url": "https://arxiv.org/abs/2305.14314", "untuk": "QLoRA", "hasil": "Halaman primer terbaca"},
+    {"url": "https://arxiv.org/abs/2005.11401", "untuk": "RAG", "hasil": "Halaman primer terbaca"},
+    {"url": "https://aclanthology.org/2024.emnlp-demo.9/", "untuk": "TinyAgent kurasi function calling", "hasil": "Halaman primer terbaca"},
+    {"url": "https://crfm.stanford.edu/2023/03/13/alpaca.html", "untuk": "Peran data Alpaca", "hasil": "Hasil pencarian halaman primer terbaca"},
+    {"url": "https://docs.python.org/3/license.html", "untuk": "Dokumentasi nyata dan ketentuan lisensi sumber", "hasil": "Halaman primer terbaca"},
+    {"url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct", "untuk": "Kandidat checkpoint resmi", "hasil": "Kartu model primer terbaca"},
+    {"url": "https://docs.n8n.io/hosting/securing/telemetry-opt-out/", "untuk": "Telemetri default self-host n8n", "hasil": "Halaman primer terbaca melalui redirect"},
+    {"url": "https://aclanthology.org/P18-1128/", "untuk": "Statistik sesuai data/metrik", "hasil": "Halaman primer terbaca; key dror2018significance diserahkan ke agen bibliografi"},
+    {"url": "https://www.jstor.org/stable/4615733", "untuk": "Holm 1979", "hasil": "Judul teridentifikasi tetapi isi tidak terbaca oleh web tool; agen bibliografi melaporkan verifikasi primer terpisah dan penambahan key holm1979simple"}
+  ],
+  "catatan_integritas": "Tidak membuat data eksperimen, sampel tiket, nilai kinerja, hasil pilot, klaim power, atau persetujuan pembimbing. Manusia tetap penulis dan penanggung jawab keputusan substantif."
+}

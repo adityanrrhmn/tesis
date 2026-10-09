@@ -1,97 +1,75 @@
-Bab ini menyajikan tinjauan sistematis atas penelitian terdahulu yang relevan dengan optimasi akurasi \gls{slm}, dikelompokkan menurut tema utama, lalu diakhiri dengan posisi penelitian ini terhadap karya-karya tersebut. Sitasi menggunakan format nama--tahun.
+﻿Bab ini menyajikan tinjauan tematik atas penelitian yang relevan dengan adaptasi model kecil, retrieval, pemeringkatan ulang, dan agen alur kerja. Pembahasan membedakan temuan yang dilaporkan peneliti terdahulu dari implikasinya bagi rancangan tesis. Tinjauan ini merupakan pemilihan literatur yang relevan dengan pertanyaan penelitian, bukan tinjauan sistematis yang mengklaim cakupan seluruh publikasi.
 
-\section{Small Language Model}
-Tren penelitian model bahasa bergeser dari sekadar memperbesar ukuran menuju efisiensi, melahirkan kelas \gls{slm} yang menyeimbangkan kemampuan dan biaya komputasi \citep{wang2025slmsurvey}. \citet{abdin2024phi3} menunjukkan bahwa model 3,8 miliar parameter (Phi-3-mini) yang dilatih dengan kurasi data berkualitas dapat menyaingi model yang jauh lebih besar dan tetap mampu berjalan di perangkat ponsel. Pendekatan lain mencapai efisiensi melalui pra-pelatihan ringkas seperti TinyLlama \citep{zhang2024tinyllama}, penyediaan beragam ukuran model terbuka seperti Qwen2.5 \citep{qwen2024qwen25}, maupun pemangkasan terstruktur dari model besar seperti Sheared-LLaMA \citep{xia2023sheared}. Karya-karya ini menegaskan kelayakan \gls{slm} untuk penerapan lokal, sekaligus menyoroti bahwa kesenjangan akurasi terhadap model besar masih menjadi tantangan terbuka.
+\section{Small Language Model untuk Penerapan Lokal}
+Ukuran model merupakan salah satu pertimbangan penerapan lokal. TinyLlama menyediakan model 1,1 miliar parameter \citep{zhang2024tinyllama}, sedangkan Phi-3-mini berukuran 3,8 miliar parameter dilaporkan dapat dijalankan pada ponsel dengan kinerja yang kompetitif pada tolok ukur dalam laporannya \citep{abdin2024phi3}. Qwen2.5 menyediakan pilihan model dasar, model yang telah disetel untuk instruksi, serta versi terkuantisasi \citep{qwen2024qwen25}. Ketiga publikasi tersebut menjadi sumber mengenai pilihan model dan karakteristiknya, bukan bukti bahwa suatu kandidat sudah memenuhi kebutuhan alur kerja penelitian ini.
 
-\section{Parameter-Efficient Fine-Tuning dan LoRA}
-\citet{ding2023delta} memberikan tinjauan menyeluruh atas \gls{peft} dan menunjukkan bahwa pengoptimalan sebagian kecil parameter dapat mendekati kinerja \gls{finetuning} penuh. Metode \gls{lora} \citep{hu2022lora} menjadi tonggak penting dengan menyuntikkan matriks dekomposisi berperingkat rendah pada arsitektur \textit{transformer}. Pengembangan lanjutan mencakup QLoRA yang menggabungkan kuantisasi 4-bit untuk efisiensi memori \citep{dettmers2023qlora}, DyLoRA yang menghindari pencarian peringkat secara manual \citep{valipour2023dylora}, serta kerangka adapter terpadu untuk \gls{slm} \citep{hu2023llmadapters}. Ketersediaan perkakas seperti LlamaFactory \citep{zheng2024llamafactory} mempermudah penerapan teknik tersebut, dan tinjauan oleh \citet{mao2024lorasurvey} memetakan berbagai varian \gls{lora} beserta arah pengembangannya.
+Implikasinya, pemilihan model perlu disertai pengujian awal pada perangkat sasaran dan contoh tugas yang representatif. Istilah model kecil dalam proposal digunakan secara operasional berdasarkan ukuran model dan kemampuannya dijalankan pada perangkat penelitian. Identitas model, presisi, panjang konteks, dan kebutuhan memorinya harus dilaporkan agar makna ``lokal'' dapat diperiksa.
 
-\section{Retrieval-Augmented Generation}
-\citet{lewis2020rag} memperkenalkan \gls{rag} yang memadukan memori parametrik dan non-parametrik untuk tugas padat pengetahuan, dan tinjauan oleh \citet{gao2023ragsurvey} mengklasifikasikan perkembangannya dari \textit{naive}, \textit{advanced}, hingga \textit{modular}. \citet{ram2023incontext} menunjukkan peningkatan kinerja melalui In-Context RALM tanpa mengubah arsitektur, sementara \citet{jiang2023activerag} mengusulkan pengambilan dokumen secara aktif selama generasi. Granularitas unit \textit{retrieval} juga terbukti memengaruhi kinerja secara signifikan \citep{chen2024densex}, dan studi praktik terbaik \gls{rag} memberikan panduan empiris untuk menyeimbangkan kinerja dan efisiensi \citep{wang2024ragbestpractices}. Untuk pengukuran, \citet{chen2024ragbench} dan \citet{es2024ragas} menyediakan tolok ukur serta metrik evaluasi otomatis bagi sistem \gls{rag}.
+\section{Adaptasi Perilaku melalui LoRA}
+\citet{hu2022lora} mengusulkan pelatihan matriks pembaruan berperingkat rendah dengan membekukan bobot model dasar. Evaluasi pada model dan tugas dalam penelitian tersebut menunjukkan bahwa pengurangan parameter yang dilatih dapat mempertahankan kualitas adaptasi. Penghematan parameter tidak dengan sendirinya menjamin keberhasilan pada semua tugas. QLoRA memperluas pendekatan ini dengan model dasar terkuantisasi 4-bit dan adapter LoRA untuk mengurangi kebutuhan memori pelatihan \citep{dettmers2023qlora}.
 
-\section{Re-ranking pada Sistem Retrieval}
-Kualitas dan urutan konteks yang diberikan kepada model generatif sangat menentukan akurasi keluaran. \citet{liu2024lostmiddle} membuktikan bahwa model bahasa kurang efektif memanfaatkan informasi yang terletak di tengah konteks panjang, sehingga \gls{reranking} menjadi krusial. \citet{ren2021rocketqav2} mengusulkan pelatihan gabungan \textit{retriever} dan \textit{re-ranker}, sedangkan perkembangan terbaru memanfaatkan model bahasa sebagai pemeringkat \citep{sun2023rankgpt, ma2023lrl, pradeep2023rankvicuna}. \citet{yu2024rankrag} menyatukan pemeringkatan konteks dan generasi dalam satu \gls{llm} melalui \textit{instruction tuning}, sementara \citet{lee2025setr} mengusulkan pergeseran dari pemeringkatan ke pemilihan himpunan pasase untuk pertanyaan multi-lompatan.
+Bagi tesis ini, fungsi LoRA yang diuji adalah adaptasi terhadap instruksi, format keluaran, dan pola pemanggilan alat. Hal itu perlu dibedakan dari penyimpanan fakta domain dalam parameter. \citet{ovadia2024ftrag} membandingkan injeksi pengetahuan melalui \textit{unsupervised fine-tuning} dan RAG; hasil pada tugas mereka mendukung RAG, tetapi tidak menguji pertanyaan yang sama dengan pelatihan perilaku agen secara tersupervisi. Karena itu, hasil tersebut tidak dijadikan alasan untuk menganggap fine-tuning dan RAG selalu saling menggantikan.
 
-\section{AI Agent dan Workflow Automation}
-\citet{wang2024agentsurvey} menyusun tinjauan komprehensif arsitektur agen otonom berbasis model bahasa. Kemampuan inti agen mencakup penggunaan \textit{tool} eksternal \citep{schick2023toolformer}, penalaran bertahap \citep{yao2023tot}, serta perencanaan dan memori \citep{park2023generativeagents}. Pada konteks \gls{slm}, \citet{erdogan2024tinyagent} menunjukkan bahwa \gls{slm} dapat menjalankan \textit{function-calling} secara akurat di perangkat \textit{edge}, namun tanpa mekanisme \gls{rag}. Pada sisi orkestrasi, \citet{niu2025flow} dan \citet{han2026legomem} mengembangkan kerangka alur kerja agen yang modular dan bermemori, tetapi berfokus pada sistem multi-agen berbasis \gls{llm} besar.
+\section{RAG dan Kualitas Konteks}
+\citet{lewis2020rag} menggabungkan memori parametrik dengan indeks pengetahuan eksternal untuk tugas bahasa yang membutuhkan pengetahuan. Model RAG dalam studi awal tersebut juga dilatih; RAG bukan sinonim dari sistem tanpa fine-tuning. Dalam usulan tesis, retrieval menyediakan dokumen domain pada waktu inferensi, sementara LoRA merupakan intervensi adaptasi pada model pembangkit. Pemisahan kedua peran ini memungkinkan pengujian kontribusinya secara lebih jelas.
 
-\section{Penelitian Terdahulu yang Menjadi Acuan Utama}
-Sejumlah penelitian terdekat dengan tesis ini dirangkum pada Tabel \ref{tab:tinjauan-pustaka}. Penelitian-penelitian tersebut menggarap komponen yang sama (\gls{rag}, \gls{reranking}, \gls{finetuning}, atau agen \gls{slm}), namun belum memadukan seluruhnya dalam satu \textit{pipeline} terintegrasi.
+\citet{wang2024ragbestpractices} membandingkan pilihan komponen pipeline RAG dan membahas keseimbangan kualitas dengan efisiensi. Sementara itu, \citet{liu2024lostmiddle} menguji tanya--jawab multidokumen dan pencarian kunci--nilai, lalu menemukan bahwa posisi informasi relevan dapat memengaruhi kinerja. Kedua penelitian memotivasi pengendalian anggaran konteks dan seleksi dokumen. Keduanya tidak membuktikan bahwa penambahan dokumen atau pemeringkatan ulang selalu menaikkan keberhasilan alur kerja agen.
 
-\begin{longtable}{p{0.16\linewidth} p{0.24\linewidth} p{0.26\linewidth} p{0.24\linewidth}}
-    \caption{Ringkasan Penelitian Terdahulu yang Menjadi Acuan Utama}
+\section{Pemeringkatan Ulang dan Pelatihan Model}
+RocketQAv2 mempelajari pelatihan bersama retriever dan re-ranker melalui distilasi listwise, dengan evaluasi retrieval pada MS MARCO dan Natural Questions \citep{ren2021rocketqav2}. Hasil pada pemeringkatan pasase memberi dasar untuk menilai kualitas kandidat konteks, tetapi belum sama dengan keberhasilan eksekusi tindakan agen.
+
+RankRAG secara eksplisit melakukan instruction tuning untuk menyatukan pemeringkatan konteks dan generasi jawaban \citep{yu2024rankrag}. Bagian 4 publikasinya menjelaskan tahap pelatihan, sedangkan Bagian 5 mengevaluasi tugas padat pengetahuan dan ablasi. Dengan demikian, RankRAG merupakan contoh integrasi pelatihan model dan RAG berperingkat ulang. Perbedaan yang relevan bagi tesis ini terletak pada sasaran evaluasi alur kerja dan biaya penerapan lokal, bukan anggapan bahwa RankRAG tidak memakai fine-tuning.
+
+\section{Agen, Retrieval Alat, dan Memori Alur Kerja}
+Toolformer melatih model untuk memilih pemanggilan API dan memanfaatkan hasilnya \citep{schick2023toolformer}. TinyAgent membawa pendekatan agen khusus tugas ke perangkat lokal. Bagian 3.3 menjelaskan pemakaian LoRA pada model 1,1B dan 7B; Bagian 3.4 menggunakan \textit{Tool RAG} untuk memilih deskripsi alat \citep{erdogan2024tinyagent}. Jadi, TinyAgent sudah memadukan adaptasi model kecil dan retrieval untuk agen. Objek retrieval-nya perlu dibedakan dari pasase pengetahuan domain yang menjadi fokus usulan tesis.
+
+Flow memusatkan penelitian pada representasi graf aktivitas, modularisasi, dan penyesuaian alur kerja multi-agen \citep{niu2025flow}. LEGOMem memanfaatkan jejak pelaksanaan terdahulu sebagai memori prosedural yang dialokasikan ke orkestrator serta agen pelaksana. Studi tersebut mencakup konfigurasi tim model kecil dan melaporkan manfaat memori pada OfficeBench \citep{han2026legomem}. Karena itu, penelitian agen dengan model kecil dan retrieval pengalaman tidak boleh dianggap belum ada. Retrieval pengalaman juga berbeda objek serta tujuannya dari retrieval dokumen domain.
+
+Penelusuran tambahan menemukan DocSync, suatu \textit{preprint} yang menggabungkan SLM beradaptasi LoRA, konteks kode, RAG, dan pemeriksaan berulang untuk perbaikan dokumentasi \citep{badrinarayan2026docsync}. Bukti empirisnya dibatasi tugas proksi dengan 32 contoh evaluasi; Bagian VII menyatakan ablasi AST/RAG belum dijalankan ulang pada pipeline akhir, dan Bagian VIII membatasi klaim integrasi alur kerja. Karya ini memperkuat alasan untuk menguji kontribusi komponen serta hasil eksekusi secara terpisah, sekaligus membatasi klaim kebaruan yang hanya didasarkan pada penggabungan LoRA, RAG, dan agen.
+
+\section{Evaluasi yang Relevan dengan Tugas Agen}
+RAGAs memisahkan evaluasi konteks yang diambil, kesetiaan jawaban terhadap konteks, dan kualitas keluaran \citep{es2024ragas}. Dimensi tersebut berguna untuk diagnosis RAG, tetapi skor kualitas teks tidak cukup untuk menentukan bahwa suatu tindakan sudah berhasil dijalankan. Penelitian ini karena itu membedakan evaluasi retrieval dan jawaban dari pemeriksaan hasil alur kerja. Ukuran keberhasilan tugas ditetapkan berdasarkan kondisi akhir yang dapat diperiksa, sedangkan metrik teks digunakan sesuai bentuk jawaban rujukan. Latensi dan penggunaan memori dilaporkan secara terpisah agar peningkatan kualitas dapat dibandingkan dengan biaya komputasinya.
+
+\section{Perbandingan Penelitian Terdekat}
+Tabel \ref{tab:tinjauan-pustaka} merangkum tujuan, komponen, dan batas penerapan temuan dari penelitian terdekat. Perbedaan cakupan menunjukkan pertanyaan yang masih perlu diuji pada rancangan tesis ini; perbedaan tersebut bukan bukti ketiadaan penelitian lain.
+
+\begin{longtable}{p{0.18\linewidth} p{0.20\linewidth} p{0.25\linewidth} p{0.23\linewidth}}
+    \caption{Penelitian Terdekat dan Implikasinya bagi Rancangan Tesis}
     \label{tab:tinjauan-pustaka} \\
     \hline
-    \textbf{Penelitian} & \textbf{Tujuan} & \textbf{Metode} & \textbf{Hasil Utama} \\
+    \textbf{Penelitian} & \textbf{Fokus} & \textbf{Komponen yang dilaporkan} & \textbf{Batas dan implikasi} \\
     \hline
     \endfirsthead
     \hline
-    \textbf{Penelitian} & \textbf{Tujuan} & \textbf{Metode} & \textbf{Hasil Utama} \\
+    \textbf{Penelitian} & \textbf{Fokus} & \textbf{Komponen yang dilaporkan} & \textbf{Batas dan implikasi} \\
     \hline
     \endhead
     \hline
-    \multicolumn{4}{r}{\textit{Lanjutan di halaman berikutnya...}} \\
+    \multicolumn{4}{r}{\textit{Lanjutan di halaman berikutnya}} \\
     \endfoot
     \hline
     \endlastfoot
-
-    \citet{yu2024rankrag} &
-    Menyatukan pemeringkatan konteks dan generasi dalam satu LLM &
-    \textit{Instruction tuning} satu LLM untuk dwifungsi \textit{ranking} + generasi pada RAG &
-    Llama3-RankRAG mengungguli model pembanding kuat pada banyak tolok ukur padat pengetahuan \\
+    \citet{erdogan2024tinyagent} & Agen lokal dan pemanggilan alat & LoRA, Tool RAG, kuantisasi, perencanaan fungsi & Retrieval alat berbeda dari retrieval pasase pengetahuan domain \\
     \hline
-
-    \citet{saha2024quimrag} &
-    Meningkatkan QA dari korpus target tanpa \textit{fine-tuning} &
-    RAG di atas LLaMA3-8B + pencocokan indeks terbalik pertanyaan (QuIM) &
-    Mengungguli RAG tradisional pada BERTScore dan RAGAS \\
+    \citet{yu2024rankrag} & Tanya--jawab berbasis konteks & Instruction tuning untuk ranking dan generasi & Menjadi bukti integrasi pelatihan dan RAG; tugas evaluasinya berbeda dari eksekusi workflow \\
     \hline
-
-    \citet{erdogan2024tinyagent} &
-    Agen SLM \textit{function-calling} di perangkat \textit{edge} &
-    \textit{Fine-tuning} SLM 1,1B/7B + \textit{tool retrieval} + kuantisasi &
-    Setara/melebihi GPT-4-Turbo untuk \textit{function-calling}, berjalan penuh di \textit{edge} (tanpa RAG) \\
+    \citet{ovadia2024ftrag} & Injeksi pengetahuan faktual & Perbandingan unsupervised fine-tuning dengan RAG & Hasil tidak langsung berlaku untuk pelatihan perilaku pemanggilan alat \\
     \hline
-
-    \citet{niu2025flow} &
-    Penyesuaian alur kerja agen secara dinamis &
-    Alur kerja sebagai graf AOV + modularitas pada sistem multi-agen LLM &
-    Peningkatan efisiensi eksekusi dan toleransi kesalahan \\
+    \citet{wang2024ragbestpractices} & Konfigurasi pipeline RAG & Perbandingan komponen dan keseimbangan kualitas--efisiensi & Memotivasi pengendalian konteks dan biaya setiap tahap \\
     \hline
-
-    \citet{louis2024legalqa} &
-    QA hukum bentuk panjang berbasis RAG &
-    Pipeline \textit{retrieve-then-read} + dataset LLeQA &
-    Kinerja menjanjikan pada metrik otomatis untuk QA domain spesifik \\
+    \citet{niu2025flow} & Penyesuaian workflow multi-agen & Graf aktivitas dan modularisasi & Fokus pada orkestrasi; berbeda dari ablasi adaptasi model pembangkit \\
     \hline
-
-    \citet{lee2025setr} &
-    Pemilihan himpunan pasase untuk QA multi-lompatan &
-    Pemilihan \textit{set-wise} via penalaran berantai (CoT) &
-    Mengungguli \textit{re-ranker} LLM proprietary dan baseline sumber terbuka \\
+    \citet{han2026legomem} & Memori prosedural multi-agen & Retrieval jejak tugas; evaluasi tim besar, hibrida, dan kecil & Memori pengalaman berbeda dari korpus dokumen domain \\
     \hline
-
+    \citet{badrinarayan2026docsync} & Perbaikan dokumentasi kode & LoRA-SLM, konteks struktural, RAG, pemeriksaan berulang & Preprint; evaluasi proksi kecil dan ablasi retrieval akhir belum lengkap \\
+    \hline
+    \citet{es2024ragas} & Penilaian kualitas RAG & Metrik konteks dan generasi & Perlu dilengkapi pemeriksaan keberhasilan tindakan untuk tugas agen \\
+    \hline
 \end{longtable}
 
-\section{Posisi Penelitian dan Celah}
-Tinjauan di atas memperlihatkan dua celah penelitian. \textbf{Pertama (G1)}, pemanfaatan \gls{slm} lokal untuk \gls{ai} \textit{agent workflow automation} masih terbatas: \citet{erdogan2024tinyagent} berfokus pada \textit{function-calling} tanpa \gls{rag}, sedangkan \citet{niu2025flow} dan \citet{han2026legomem} menyasar sistem multi-agen berbasis \gls{llm} besar. \textbf{Kedua (G2)}, peningkatan \gls{rag} melalui \gls{reranking} umumnya diteliti terpisah dari \gls{finetuning}: pendekatan seperti \citet{yu2024rankrag} dan \citet{lee2025setr} memperbaiki pemeringkatan tanpa \gls{lora}, sementara \citet{saha2024quimrag} memakai \gls{rag} tanpa \textit{fine-tuning}. Belum ada penelitian pada venue bereputasi yang secara sistematis memadukan \gls{finetuning} \gls{lora} dan \gls{rag} ber-\gls{reranking} dalam satu \textit{pipeline} \gls{slm} lokal untuk otomatisasi alur kerja berbasis agen, sekaligus mengukur kontribusi tiap komponen dan keseimbangannya dengan efisiensi. Cakupan komponen pada penelitian terdahulu dibandingkan penelitian ini diringkas pada Tabel \ref{tab:matriks-gap}; tampak bahwa tidak ada satu pun penelitian terdahulu yang mencakup kelima komponen sekaligus. Kekosongan inilah yang diisi penelitian ini.
+\section{Posisi Penelitian dan Celah yang Diuji}
+Sintesis literatur menghasilkan dua fokus pertanyaan empiris. \textbf{Pertama (G1)}, hasil pada pemanggilan alat, tanya--jawab, dan memori prosedural belum dapat langsung menjawab bagaimana retrieval dokumen domain memengaruhi keberhasilan tugas pada lingkungan lokal yang diusulkan. Diperlukan definisi tugas yang benar-benar menggunakan bukti dokumen dan tindakan, beserta pemeriksaan hasil eksekusinya. Fokus ini merupakan kebutuhan evaluasi pada konteks penelitian, bukan pernyataan bahwa agen SLM dengan retrieval belum pernah dibuat.
 
-\begin{table}[H]
-    \centering
-    \caption{Matriks Cakupan Komponen pada Penelitian Terdahulu ($\bullet$ = mencakup)}
-    \label{tab:matriks-gap}
-    \resizebox{\linewidth}{!}{
-    \begin{tabular}{lccccc}
-        \toprule
-        \textbf{Penelitian} & \textbf{SLM lokal} & \textbf{LoRA} & \textbf{RAG} & \textbf{Re-ranking} & \textbf{Agent workflow} \\
-        \midrule
-        \citet{yu2024rankrag} & $-$ & $-$ & $\bullet$ & $\bullet$ & $-$ \\
-        \citet{saha2024quimrag} & $\bullet$ & $-$ & $\bullet$ & $-$ & $-$ \\
-        \citet{erdogan2024tinyagent} & $\bullet$ & $-$ & $-$ & $-$ & $\bullet$ \\
-        \citet{niu2025flow} & $-$ & $-$ & $-$ & $-$ & $\bullet$ \\
-        \citet{lee2025setr} & $-$ & $-$ & $\bullet$ & $\bullet$ & $-$ \\
-        \textbf{Penelitian ini} & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
-        \bottomrule
-    \end{tabular}
-    }
-\end{table}
+\textbf{Kedua (G2)}, pada rancangan tesis ini kontribusi LoRA, retrieval, dan pemeringkatan ulang perlu diisolasi. Perbandingan model dasar dengan pipeline lengkap saja tidak dapat menunjukkan komponen mana yang membantu atau menimbulkan kegagalan. Desain dengan dua kondisi LoRA dan tiga kondisi retrieval memungkinkan pengukuran tambahan manfaat pemeringkatan ulang sebelum maupun setelah adaptasi, sekaligus pengujian interaksinya. Anggaran konteks, model, korpus, data uji, alat, dan perangkat perlu dijaga konsisten pada perbandingan yang bersangkutan.
+
+Kontribusi yang diusulkan adalah bukti empiris dan analisis kesalahan dari perbandingan tersebut, disertai profil latensi serta memori pada perangkat lokal. Pipeline terintegrasi merupakan sarana pengujian, sedangkan penggunaan n8n merupakan pilihan implementasi, bukan kebaruan metode. Kekuatan dan cakupan kontribusi ini masih bergantung pada penetapan domain, dataset, serta pembanding yang disepakati sebelum eksperimen utama. Penelusuran literatur juga perlu diperbarui setelah ruang lingkup tersebut ditetapkan.

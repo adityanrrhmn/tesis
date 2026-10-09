@@ -1,0 +1,102 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs,longtable,array,enumitem,amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\lhead{Aditya Nurrohman | Bimbingan tesis}\rhead{8 Oktober 2026}\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{itemsep=3pt,topsep=3pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.25}
+\begin{document}
+\begin{center}
+{\Large\bfseries PANDUAN BIMBINGAN PROPOSAL}\\[4pt]
+{\large Bootcamp tesis Oktober 2026}\\[4pt]
+Aditya Nurrohman --- 25/574386/PPA/07244
+\end{center}
+\textbf{Topik yang dipertahankan.} Optimasi akurasi \textit{local small language model} menggunakan LoRA dan \textit{re-ranked retrieval-augmented generation} pada \textit{AI agent workflow automation}. Platform integrasi tetap n8n sesuai catatan rancangan awal.
+
+\textbf{Tujuan pertemuan.} Menilai kelayakan rancangan dan menetapkan keputusan sebelum pengumpulan data serta eksperimen utama. Catatan Juni 2026 menyatakan persetujuan untuk melanjutkan penyusunan proposal; belum ada catatan pengesahan proposal. Pengguna menyatakan belum ada tenggat atau arahan bootcamp tambahan yang dapat dipakai.
+
+\section*{Pokok argumen yang dibawa}
+\begin{enumerate}
+\item Agen lokal perlu menghasilkan tindakan yang benar. Ukuran utama penelitian adalah keberhasilan eksekusi alur kerja berdasarkan keadaan akhir dan batasan tindakan, bukan hanya kemiripan teks.
+\item LoRA dimaksudkan untuk mengadaptasi perilaku model pada tugas; RAG menyediakan dokumen saat inferensi. Manfaat pemeringkatan ulang terhadap agen lokal perlu diukur bersama tambahan latensi dan memori.
+\item Penelitian terdahulu sudah menggabungkan komponen terkait. Kontribusi yang diajukan adalah evaluasi terkontrol dan analisis kesalahan pada satu domain, model, serta perangkat. Klaim kombinasi pertama tidak dipertahankan.
+\item Enam kondisi melengkapi kondisi LoRA + RAG tanpa pemeringkatan ulang yang hilang pada draf lama. Kondisi ini diperlukan untuk memisahkan pengaruh pemeringkatan ulang setelah adaptasi LoRA.
+\end{enumerate}
+
+\section*{Pernyataan pembuka untuk latihan}
+``Saya ingin menguji apakah adaptasi LoRA dan pemeringkatan ulang dokumen meningkatkan keberhasilan agen lokal, serta berapa biaya eksekusinya. TinyAgent sudah menggunakan LoRA dan Tool RAG, sehingga saya tidak mengklaim menjadi yang pertama menggabungkan komponen itu. Saya membedakan retrieval dokumen domain dari retrieval deskripsi alat, lalu menguji dua status LoRA pada tiga kondisi retrieval. Hasil utama ditentukan dari keberhasilan tindakan di lingkungan uji n8n. Hari ini saya meminta masukan untuk mengunci domain, kelayakan data dan perangkat, serta cakupan eksperimen.''
+
+\textbf{Batas bukti.} Belum ada hasil pelatihan atau evaluasi model dalam paket ini. Target data, konfigurasi, dan jadwal merupakan usulan. Hasil positif, tidak berbeda, maupun negatif tetap dilaporkan sesuai pengukuran.
+
+\clearpage
+\section*{Koreksi yang perlu dipahami sebelum presentasi}
+\begin{longtable}{p{0.24\linewidth}p{0.66\linewidth}}
+\toprule\textbf{Bagian lama} & \textbf{Koreksi dan implikasi}\\\midrule
+TinyAgent tanpa LoRA/RAG & TinyAgent menggunakan LoRA dan Tool RAG. Perbedaannya dibahas berdasarkan objek retrieval dan protokol evaluasi.\\
+RankRAG terpisah dari pelatihan & RankRAG melakukan \textit{instruction tuning} untuk pemeringkatan dan generasi. Keduanya bukan arah literatur yang selalu terpisah.\\
+LEGOMem hanya model besar & Studi tersebut juga membahas tim model lebih kecil. Versi AAMAS 2026 adalah \textit{extended abstract}, dibedakan dari naskah arXiv yang lebih panjang.\\
+Belum ada studi sejenis & Klaim universal tidak dibenarkan oleh literatur yang diperiksa. Kajian bersifat tematik, bukan tinjauan sistematis yang menjamin cakupan seluruh publikasi.\\
+Lima kondisi ablasi & Ditambah LoRA + RAG tanpa pemeringkatan ulang menjadi faktorial $2\times3$.\\
+Alpaca sebagai benchmark agen & Alpaca adalah data instruksi umum. Campuran 70/30 tidak memiliki dasar yang memadai dalam draf dan tidak dianggap telah disahkan.\\
+LoRA tanpa biaya latensi & Tidak adanya operasi matriks adaptasi tambahan mensyaratkan penggabungan bobot. Adapter aktif dan kuantisasi perlu diukur pada implementasi nyata.\\
+n8n sumber terbuka & Istilah diperbaiki menjadi \textit{source-available/fair-code}. \textit{Self-hosting} tidak otomatis membuktikan semua data atau koneksi tetap lokal.\\
+Pengesahan contoh & Draf lama memuat klaim pengesahan bertanggal 29 Februari 2018. Dokumen sekarang memuat status draf yang benar; tidak ada pengesahan yang direkayasa.\\
+\bottomrule
+\end{longtable}
+\textbf{Sumber inti untuk diperiksa:}
+\begin{itemize}
+\item TinyAgent: \url{https://aclanthology.org/2024.emnlp-demo.9/}.
+\item RankRAG: \url{https://arxiv.org/abs/2407.02485}.
+\item LEGOMem: \url{https://arxiv.org/abs/2510.04851}; versi prosiding ditelusuri melalui metadata audit bibliografi.
+\item Lisensi n8n: \url{https://docs.n8n.io/sustainable-use-license/}.
+\end{itemize}
+
+\clearpage
+\section*{Keputusan yang diminta dalam bimbingan}
+Keputusan berikut belum diklaim disetujui. Rincian usulan terdapat pada Bab IV dan V.
+\begin{longtable}{p{0.25\linewidth}p{0.65\linewidth}}
+\toprule\textbf{Keputusan} & \textbf{Usulan dan bukti yang perlu dikunci}\\\midrule
+Domain dan tugas & Dukungan teknis perangkat lunak berbasis dokumentasi publik: pencarian bukti, keputusan menurut aturan benchmark, pencatatan draf lokal. Aturan benchmark adalah rancangan penelitian, bukan prosedur resmi organisasi. Nilai kecukupannya sebagai tugas agen.\\
+Sumber data & Tetapkan versi korpus, izin penggunaan, pembagian kelompok tugas, dan proses anotasi. Instruksi benchmark dari sumber nyata disebut tugas evaluasi terkurasi, bukan tiket produksi nyata. Data generasi model tidak ditambahkan otomatis.\\
+Model dan perangkat & Kandidat terdapat pada Bab IV. Mesin workspace teramati: RTX 3050 6 GiB, i7-10700, RAM 31,9 GiB. Belum ditetapkan sebagai mesin utama; kelayakan training dan inferensi belum diuji.\\
+Sampel dan penilai & Jumlah episode merupakan target usulan. Pilot menilai keragaman, beban anotasi, ketelitian penilaian, ketidakpastian estimasi, dan waktu. Tetapkan penilai kedua dan cara menyelesaikan perbedaan label.\\
+Lingkup eksperimen & Prioritaskan enam kondisi utama dengan kontrol setara. Bekukan aturan pemilihan konfigurasi pada validasi. Himpunan uji tidak dipakai menyetel parameter; variasi tambahan mengikuti anggaran setelah pilot.\\
+Jadwal dan format & Tetapkan tanggal bootcamp/bimbingan, target pengesahan, dan persyaratan administrasi. Jadwal proposal bersifat relatif. PDF mempertahankan gaya penulis--tahun template; kepatuhan penuh APA-7 belum dinyatakan.\\
+\bottomrule
+\end{longtable}
+\textbf{Keputusan pembimbing:}\\[0.5cm]\hrulefill\\[0.5cm]\hrulefill
+
+\textbf{Tindak lanjut, penanggung jawab, dan tenggat:}\\[0.5cm]\hrulefill\\[0.5cm]\hrulefill
+
+\clearpage
+\section*{Pertanyaan yang mungkin diajukan}
+\begin{enumerate}
+\item \textbf{Apa kebaruannya jika TinyAgent sudah memakai LoRA dan RAG?}\\
+Usulannya ialah pengukuran terkontrol pengaruh adaptasi dan pemeringkatan dokumen terhadap keberhasilan workflow lokal. Kecukupan kontribusi perlu dinilai pembimbing; nama kombinasi metode saja bukan bukti kebaruan.
+\item \textbf{Mengapa bukan cukup menjawab pertanyaan dari dokumen?}\\
+Objeknya agen yang memilih dan menjalankan tindakan. Jawaban yang masuk akal belum tentu menghasilkan keadaan akhir yang benar. Pemeriksaan hasil tindakan menjadi ukuran utama.
+\item \textbf{Mengapa enam kondisi?}\\
+Dua status LoRA dikombinasikan dengan tanpa retrieval, retrieval tanpa pemeringkatan ulang, dan retrieval dengan pemeringkatan ulang. Setiap status adaptasi memiliki pembanding dan interaksi dapat diperiksa.
+\item \textbf{Apakah tanpa RAG dirugikan karena tidak menerima dokumen?}\\
+Perbandingan itu mengukur manfaat sistem dengan akses konteks eksternal. Klaim pengaruh pemeringkatan ulang memakai pembanding RAG tanpa pemeringkatan ulang dengan korpus, kandidat, dan anggaran konteks terkendali.
+\item \textbf{Apakah Alpaca cukup untuk melatih agen?}\\
+Tidak ada dasar menganggapnya cukup sebagai benchmark agen. Keluaran tindakan dan kriteria sukses memerlukan anotasi yang sesuai. Suplemen instruksi umum bukan syarat sah eksperimen.
+\item \textbf{Bagaimana mencegah kebocoran?}\\
+Kelompokkan tugas sepadan sebelum split, hindari parafrasa lintas split, bekukan himpunan uji, dan indeks hanya korpus yang sah. Kontaminasi prapelatihan model tidak dapat dipastikan hilang dengan prosedur ini.
+\item \textbf{Bagaimana mengukur halusinasi?}\\
+Pakai unit klaim/episode, aturan tertulis, sumber rujukan, dan pemeriksaan manusia. Penilai otomatis tidak menjadi kebenaran tanpa validasi. Kegagalan alat dipisahkan dari klaim faktual yang tidak didukung.
+\item \textbf{Apakah perangkat 6 GiB cukup?}\\
+Belum dibuktikan. Pilot mengukur memori puncak, waktu, konteks, dan jalur adaptasi/kuantisasi. Kelayakan tidak disimpulkan hanya dari jumlah parameter model.
+\item \textbf{Bagaimana jika metode tidak meningkatkan hasil?}\\
+Laporkan selisih, ketidakpastian, biaya, dan pola kegagalan. Evaluasi terkontrol tetap bernilai; peningkatan bukan hasil yang wajib diperoleh.
+\item \textbf{Apakah proposal ini sudah disetujui?}\\
+Belum ada bukti persetujuan final dalam catatan yang diperiksa. Paket ini merupakan bahan bimbingan. Tidak ada hasil eksperimen, pengesahan, atau keputusan pembimbing yang dibuat-buat.
+\end{enumerate}
+\end{document}

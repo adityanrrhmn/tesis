@@ -4,7 +4,7 @@ Workspace tesis terpadu: **vault Obsidian** (catatan riset & literatur) + **proy
 
 - **Topik:** Optimasi Akurasi *Local Small Language Model* menggunakan *Fine-Tuning* LoRA dan *Re-Ranked Retrieval-Augmented Generation* pada *AI Agent Workflow Automation*.
 - **Penulis:** Aditya Nurrohman — S2 MKA, DIKE FMIPA UGM.
-- **Naskah final:** LaTeX, 7 bab (lihat `01 - Naskah/`). Proposal sudah lengkap & terkompilasi.
+- **Naskah final:** LaTeX, 7 bab (lihat `01 - Naskah/`). Draf bimbingan proposal direvisi 8 Oktober 2026 dan terkompilasi. Paket terbaru: `05 - Bimbingan/Paket Bimbingan 2026-10/`. Domain, data, dan konfigurasi eksperimen masih berupa usulan untuk bimbingan.
 
 ---
 

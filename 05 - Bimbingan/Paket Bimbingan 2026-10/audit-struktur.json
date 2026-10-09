@@ -1,0 +1,45 @@
+{
+  "revision_date": "2026-10-08",
+  "scope": "Active proposal source only; not archived templates or the unfinished thesis project.",
+  "limits": "Structural checks do not prove factual accuracy, novelty, institutional acceptance, or experimental results.",
+  "bibliography_entries": 44,
+  "cited_entries": 32,
+  "unused_bibliography_keys": [
+    "hu2023llmadapters",
+    "jiang2023activerag",
+    "louis2024legalqa",
+    "park2023generativeagents",
+    "pradeep2023rankvicuna",
+    "pradeep2023rankzephyr",
+    "ram2023incontext",
+    "saha2024quimrag",
+    "valipour2023dylora",
+    "xia2023sheared",
+    "yao2023tot",
+    "zheng2024llamafactory"
+  ],
+  "checks": {
+    "missing_citation_keys": [],
+    "duplicate_bibliography_keys": [],
+    "missing_labels": [],
+    "duplicate_labels": [],
+    "missing_glossary_entries": [],
+    "forbidden_stale_content": [],
+    "build_attention": []
+  },
+  "source_sha256": {
+    "01 - Naskah\\Proposal (LaTeX MKA)\\LAPORAN_TESIS.tex": "d57bd3cbd83e9093d3c3a747e1d3c1c5fd894172fc5fe3db07ba69a3778e3cf0",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\CONFIG_TESIS.tex": "db3b1c554b7d3db7d946aafa3a41290b1f1df07d3e6d089b181bf563929d65d2",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\GLOSARIUM.tex": "567cbde74e1de9cd46838e9cd09d362fdd732498d4dc456d381538d49b566a47",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\Status_Bimbingan.tex": "2afe5f73bed389b88b658ddcabcfaf56c09a87530d360bbe39376c49e450d820",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\Abstrak_ID.tex": "220beba9a8ee2c3caede381ab9966695ddd5c0a673290e600f8f18451143e64f",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\Abstract_EN.tex": "909ad205eea593196c01b3ca7fd1fce0c864ee5a1f11f6ca46840fef4107e11f",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\Diagram_Arsitektur.tex": "68db8cb6f63d9cf2a622d6dbb89996dbd4ea853bef318122dbdd7cdd8df51163",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\BAB_1.tex": "0d1d21804f61932efb1a651805ff69a37e423bf46ecede7d9033965900baef3c",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\BAB_2.tex": "84871ff17ba3dc696f6c7fbb1c660b11e261bb21d2426de02655599c148a9972",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\BAB_3.tex": "bd19ab285de4071600c8c11db49fefb243584eb6c4128a17d869ad4d07d95e35",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\BAB_4.tex": "b63795b263bafdff2776b009a266440bcf62a08957f6cf5bdbb929a2d16a1b6e",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\Contents\\BAB_5.tex": "540b0feb264625b2d823d5620150639eca1229b7f0911e370f375cfffce91e43",
+    "01 - Naskah\\Proposal (LaTeX MKA)\\referensi.bib": "fd4b84c6712fbadbe06a3892a86becfad149dfb80b791c1e187dedf767a81f62"
+  }
+}

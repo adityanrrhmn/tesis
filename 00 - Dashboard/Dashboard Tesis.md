@@ -15,15 +15,18 @@ jenis: dashboard
 
 ## 📌 Status saat ini
 
-> [!success] Sudah selesai
-> - [x] Setup workspace + 8 MCP + template LaTeX MKA
-> - [x] Bibliografi 38 paper terverifikasi (non-MDPI, 0 halusinasi)
-> - [x] Draf proposal BAB I–V terkompilasi (PDF)
+> [!info] Revisi bimbingan 8 Oktober 2026
+> - Proposal BAB I-V: **51 halaman PDF**, termasuk bagian awal dan daftar pustaka.
+> - Audit metadata **44 entri**; **32 dipakai** dalam naskah aktif. Audit tidak menjamin seluruh klaim di literatur benar atau telah direplikasi.
+> - Kompilasi, sitasi, referensi silang, dan glosarium diperiksa. Word review diperbarui dari sumber yang sama.
+> - Paket: `05 - Bimbingan/Paket Bimbingan 2026-10/` (PDF, panduan bimbingan, laporan audit).
+> - Belum ada hasil eksperimen baru atau persetujuan final yang dilaporkan.
 
-> [!todo] Langkah berikutnya
-> - [ ] Lengkapi `% TODO` di `.tex`: dataset domain, model SLM final, GPU, hyperparameter
-> - [ ] Perkuat justifikasi metode & ablation (sedang dikerjakan)
-> - [ ] Finalisasi → ajukan seminar proposal
+> [!todo] Keputusan dalam bimbingan
+> - [ ] Tetapkan domain, bahasa, sumber/izin data, dan pemeriksa keberhasilan tugas.
+> - [ ] Konfirmasi penelaah kedua serta kapasitas kurasi dan anotasi.
+> - [ ] Setujui model/perangkat dan pilot memori, waktu, serta ketelitian statistik.
+> - [ ] Tentukan tenggat bootcamp/seminar dan gaya sitasi akhir.
 
 ## 🗂️ Navigasi cepat
 
