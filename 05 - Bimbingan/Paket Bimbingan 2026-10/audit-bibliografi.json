@@ -1,17 +1,17 @@
 {
   "audit_date": "2026-10-08",
   "timezone": "Asia/Jakarta",
-  "scope": "40 entri awal referensi.bib proposal dan 4 referensi baru; verifikasi metadata dan perbaikan klaim BAB III.",
+  "scope": "40 entri awal referensi.bib proposal dan 4 referensi baru diaudit 8 Oktober 2026; 3 rujukan model dari merge origin/main ditambahkan dan diverifikasi 9 Oktober 2026. Verifikasi metadata dan perbaikan klaim BAB III, dengan bukti kartu model terpisah untuk tiga rujukan tambahan.",
   "method": "Pemeriksaan manusia-agent atas halaman primer arXiv, ACL Anthology, penerbit, prosiding resmi dan repositori resmi penulis melalui web. Beberapa halaman gagal diakses langsung; metadata terindeks dari sumber primer yang sama atau versi primer alternatif digunakan dan keterbatasan dicatat per entri.",
   "limits": [
     "Audit metadata tidak membuktikan seluruh pernyataan ilmiah atau keberhasilan replikasi.",
     "Bukan systematic review lengkap sampai Oktober 2026.",
-    "Daftar penulis Phi-3 dan Qwen diringkas secara eksplisit dengan and others.",
+    "Daftar penulis panjang pada Phi-3, Qwen, Phi-4-Mini dan Llama diringkas secara eksplisit dengan and others.",
     "Tidak mengesahkan klaim semua venue Q1/Q2 atau format APA 7; gaya keluaran bergantung template.",
     "Tidak ada data atau hasil eksperimen baru yang dibuat dalam audit ini."
   ],
   "initial_entry_count": 40,
-  "final_entry_count": 44,
+  "final_entry_count": 47,
   "entries": [
     {
       "key": "hu2022lora",
@@ -2042,6 +2042,221 @@
       "evidence_depth": "metadata_and_abstract",
       "full_paper_read_in_this_audit": false,
       "additional_claim_audit": "See audit-literatur-bab12.json for the separate chapter I/II selected-passage claim audit."
+    },
+    {
+      "key": "qwen2025qwen3",
+      "status": "verified_metadata_added_from_remote_merge",
+      "type": "misc",
+      "verified_on": "2026-10-09",
+      "verified_fields": [
+        "title",
+        "author_or_explicitly_truncated_author_list",
+        "year",
+        "publication_type",
+        "identifier_when_present"
+      ],
+      "primary_source_urls": [
+        "https://arxiv.org/abs/2505.09388",
+        "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+      ],
+      "metadata": {
+        "author": "Yang, An and Li, Anfeng and Yang, Baosong and others",
+        "title": "{Qwen3} Technical Report",
+        "year": "2025",
+        "note": "arXiv:2505.09388",
+        "url": "https://arxiv.org/abs/2505.09388",
+        "eprint": "2505.09388",
+        "archivePrefix": "arXiv"
+      },
+      "changes": {
+        "author": {
+          "before": null,
+          "after": "Yang, An and Li, Anfeng and Yang, Baosong and others"
+        },
+        "title": {
+          "before": null,
+          "after": "{Qwen3} Technical Report"
+        },
+        "year": {
+          "before": null,
+          "after": "2025"
+        },
+        "note": {
+          "before": null,
+          "after": "arXiv:2505.09388"
+        },
+        "url": {
+          "before": null,
+          "after": "https://arxiv.org/abs/2505.09388"
+        },
+        "eprint": {
+          "before": null,
+          "after": "2505.09388"
+        },
+        "archivePrefix": {
+          "before": null,
+          "after": "arXiv"
+        }
+      },
+      "verification_note": "Laporan keluarga Qwen3: metadata arXiv 14 Mei 2025. Tiga penulis awal An Yang, Anfeng Li, Baosong Yang dicocokkan; daftar panjang diringkas eksplisit. Laporan Mei bukan sumber tunggal spesifikasi checkpoint Juli 2507; rincian checkpoint memakai kartu model resmi.",
+      "evidence_depth": "metadata_and_abstract",
+      "full_paper_read_in_this_audit": false,
+      "model_card_evidence": {
+        "verified_on": "2026-10-09",
+        "primary_source_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+        "evidence_depth": "selected_model_card_passages",
+        "facts": {
+          "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+          "parameter_count": "4.0B",
+          "license": "Apache-2.0",
+          "native_context_tokens": 262144,
+          "mode": "non-thinking only",
+          "tool_calling": "Supported via compatible templates and parsers, including Qwen-Agent.",
+          "limitations": "Kartu model memperingatkan kemungkinan OOM dan pengurangan konteks. Tidak memverifikasi kelayakan GPU lokal 6 GiB, kebutuhan minimum 12 GB, keberhasilan tool-calling pada tugas tesis, atau jaminan reprodusibilitas."
+        }
+      }
+    },
+    {
+      "key": "abouelenin2025phi4mini",
+      "status": "verified_metadata_added_from_remote_merge",
+      "type": "misc",
+      "verified_on": "2026-10-09",
+      "verified_fields": [
+        "title",
+        "author_or_explicitly_truncated_author_list",
+        "year",
+        "publication_type",
+        "identifier_when_present"
+      ],
+      "primary_source_urls": [
+        "https://arxiv.org/abs/2503.01743",
+        "https://huggingface.co/microsoft/Phi-4-mini-instruct"
+      ],
+      "metadata": {
+        "author": "Abouelenin, Abdelrahman and others",
+        "title": "{Phi-4-Mini} Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-{LoRAs}",
+        "year": "2025",
+        "note": "arXiv:2503.01743",
+        "url": "https://arxiv.org/abs/2503.01743",
+        "eprint": "2503.01743",
+        "archivePrefix": "arXiv"
+      },
+      "changes": {
+        "author": {
+          "before": null,
+          "after": "Abouelenin, Abdelrahman and others"
+        },
+        "title": {
+          "before": null,
+          "after": "{Phi-4-Mini} Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-{LoRAs}"
+        },
+        "year": {
+          "before": null,
+          "after": "2025"
+        },
+        "note": {
+          "before": null,
+          "after": "arXiv:2503.01743"
+        },
+        "url": {
+          "before": null,
+          "after": "https://arxiv.org/abs/2503.01743"
+        },
+        "eprint": {
+          "before": null,
+          "after": "2503.01743"
+        },
+        "archivePrefix": {
+          "before": null,
+          "after": "arXiv"
+        }
+      },
+      "verification_note": "Metadata arXiv 3 Maret 2025, revisi v2 7 Maret 2025; judul dan penulis awal Abdelrahman Abouelenin cocok. Abstrak membedakan Phi-4-Mini, model bahasa 3.8B, dari Phi-4-Multimodal. Kata multimodal pada judul tidak berarti checkpoint Mini menerima gambar/audio.",
+      "evidence_depth": "metadata_and_abstract",
+      "full_paper_read_in_this_audit": false,
+      "model_card_evidence": {
+        "verified_on": "2026-10-09",
+        "primary_source_url": "https://huggingface.co/microsoft/Phi-4-mini-instruct",
+        "evidence_depth": "selected_model_card_passages",
+        "facts": {
+          "model_id": "microsoft/Phi-4-mini-instruct",
+          "parameter_count": "3.8B",
+          "license": "MIT",
+          "context_tokens": "128K",
+          "limitations": "Ukuran dan lisensi berasal dari kartu model; tidak membuktikan kelayakan perangkat lokal atau hasil perbandingan eksperimen. Kandidat perluasan, bukan model yang telah diuji dalam tesis."
+        }
+      }
+    },
+    {
+      "key": "grattafiori2024llama3",
+      "status": "verified_metadata_added_from_remote_merge",
+      "type": "misc",
+      "verified_on": "2026-10-09",
+      "verified_fields": [
+        "title",
+        "author_or_explicitly_truncated_author_list",
+        "year",
+        "publication_type",
+        "identifier_when_present"
+      ],
+      "primary_source_urls": [
+        "https://arxiv.org/abs/2407.21783",
+        "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+      ],
+      "metadata": {
+        "author": "Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others",
+        "title": "The {Llama} 3 Herd of Models",
+        "year": "2024",
+        "note": "arXiv:2407.21783",
+        "url": "https://arxiv.org/abs/2407.21783",
+        "eprint": "2407.21783",
+        "archivePrefix": "arXiv"
+      },
+      "changes": {
+        "author": {
+          "before": null,
+          "after": "Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others"
+        },
+        "title": {
+          "before": null,
+          "after": "The {Llama} 3 Herd of Models"
+        },
+        "year": {
+          "before": null,
+          "after": "2024"
+        },
+        "note": {
+          "before": null,
+          "after": "arXiv:2407.21783"
+        },
+        "url": {
+          "before": null,
+          "after": "https://arxiv.org/abs/2407.21783"
+        },
+        "eprint": {
+          "before": null,
+          "after": "2407.21783"
+        },
+        "archivePrefix": {
+          "before": null,
+          "after": "arXiv"
+        }
+      },
+      "verification_note": "Metadata arXiv 31 Juli 2024, revisi v3 23 November 2024; tiga penulis awal Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri cocok. Rujukan keluarga Llama 3 ini tidak diperlakukan sebagai bukti spesifikasi persis Llama 3.2; rincian checkpoint 3.2 berasal dari kartu model resmi.",
+      "evidence_depth": "metadata_and_abstract",
+      "full_paper_read_in_this_audit": false,
+      "model_card_evidence": {
+        "verified_on": "2026-10-09",
+        "primary_source_url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
+        "evidence_depth": "selected_model_card_passages",
+        "facts": {
+          "model_id": "meta-llama/Llama-3.2-3B-Instruct",
+          "parameter_count": "3.21B (dapat dibulatkan 3.2B)",
+          "license": "Llama 3.2 Community License",
+          "release_date": "2024-09-25",
+          "limitations": "Lisensi khusus Meta, bukan Apache-2.0; akses repositori memerlukan persetujuan ketentuan. Tidak membuktikan kelayakan perangkat lokal atau hasil eksperimen. Bahasa Indonesia tidak termasuk delapan bahasa resmi yang dicantumkan kartu model."
+        }
+      }
     }
   ],
   "chapter3_corrections": [
@@ -2088,5 +2303,19 @@
       "action": "Ganti dengan contoh ukuran bersumber dan kriteria pemilihan terukur; tidak menggambar angka ilustratif sebagai pengukuran."
     }
   ],
-  "evidence_depth_note": "Depth describes this bibliography/theory audit only. It does not claim full-paper reading or reproduction. The chapter I/II audit separately documents inspected fulltext passages for its cited claims."
+  "evidence_depth_note": "Depth describes this bibliography/theory audit only. It does not claim full-paper reading or reproduction. The chapter I/II audit separately documents inspected fulltext passages for its cited claims.",
+  "last_updated": "2026-10-09",
+  "incremental_audits": [
+    {
+      "date": "2026-10-09",
+      "reason": "Integrasi rujukan model dari origin/main setelah keputusan pengguna memilih Qwen3-4B-Instruct-2507 untuk domain helpdesk internal.",
+      "added_keys": [
+        "qwen2025qwen3",
+        "abouelenin2025phi4mini",
+        "grattafiori2024llama3"
+      ],
+      "preserved_prior_entries": 44,
+      "verification_scope": "Metadata dan abstrak laporan keluarga; bagian kartu model resmi yang mendukung spesifikasi checkpoint. Tidak mengklaim pembacaan lengkap laporan atau pengujian model."
+    }
+  ]
 }

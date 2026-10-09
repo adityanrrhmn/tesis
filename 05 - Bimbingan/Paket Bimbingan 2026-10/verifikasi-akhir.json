@@ -1,12 +1,12 @@
 {
-  "revision_date": "2026-10-08",
+  "revision_date": "2026-10-09",
   "proposal_pdf": {
     "pages": 51,
     "near_blank_pages": [],
     "text_outside_page": []
   },
   "review_docx_render_libreoffice": {
-    "pages": 38,
+    "pages": 39,
     "near_blank_pages": [],
     "text_outside_page": []
   },
@@ -17,10 +17,10 @@
   },
   "docx_tables": 5,
   "docx_images": 2,
-  "docx_reference_paragraphs": 32,
+  "docx_reference_paragraphs": 33,
   "docx_raw_tex_leaks": [],
-  "bibliography_entries": 44,
-  "active_citation_keys": 32,
+  "bibliography_entries": 47,
+  "active_citation_keys": 33,
   "structural_checks": {
     "missing_citation_keys": [],
     "duplicate_bibliography_keys": [],

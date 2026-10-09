@@ -74,6 +74,8 @@ mlruns/
 *.vrb
 # Output kompilasi utama (regenerable; Figures/*.pdf sumber tetap di-track)
 **/LAPORAN_TESIS.pdf
+# Naskah final DOCX untuk dibaca/direvisi pengguna (regenerable dari sumber LaTeX)
+00 - Naskah Final (DOCX)/
 # berkas bantu konversi (regenerable)
 *.csl
 !01 - Naskah/tools/apa.csl
@@ -90,11 +92,15 @@ _docx_src.tex
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
 .obsidian/cache
-# plugin: binari besar + data.json plugin Local REST API memuat API key -> JANGAN di-git
-.obsidian/plugins/
+# Plugin community DI-TRACK di git agar otomatis terpasang & aktif di device lain.
+# TAPI data.json Local REST API memuat API key + sertifikat (repo PUBLIK!) -> JANGAN di-git
+.obsidian/plugins/obsidian-local-rest-api/data.json
 .trash/
 
 # ===== OS =====
 .DS_Store
 Thumbs.db
 desktop.ini
+# lock file MS Office (dokumen sedang terbuka)
+~$*
+**/~$*

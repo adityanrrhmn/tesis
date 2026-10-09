@@ -24,14 +24,14 @@ jenis: peta-naskah
 
 > Legenda: 🔴 Belum · 🟡 Draf · 🟢 Selesai · ✅ Disetujui pembimbing
 
-## Proposal - revisi bimbingan 8 Oktober 2026
+## Proposal - revisi bimbingan 9 Oktober 2026
 `Proposal (LaTeX MKA)/`: I Pendahuluan, II Tinjauan Pustaka, III Dasar Teori, IV Metodologi, V Jadwal Penelitian.
 
 - PDF: `Proposal (LaTeX MKA)/LAPORAN_TESIS.pdf` (51 halaman).
 - Word untuk komentar: `Proposal MKA - review.docx`.
 - Bahan bimbingan dan audit: `05 - Bimbingan/Paket Bimbingan 2026-10/`.
 - Status: draf telah direvisi dan diverifikasi secara struktural; belum disetujui pembimbing sebagai proposal final.
-- Rancangan: enam kondisi LoRA x retrieval, keberhasilan eksekusi sebagai endpoint utama, domain/model/data masih usulan eksplisit.
+- Rancangan: enam kondisi LoRA x retrieval, keberhasilan eksekusi sebagai endpoint utama, model utama Qwen3-4B-Instruct-2507 dan domain helpdesk internal telah dipilih pengguna; data dan konfigurasi masih memerlukan konfirmasi/pilot.
 - Belum ada hasil eksperimen baru. Jadwal 18 minggu merupakan usulan relatif setelah ruang lingkup disepakati.
 
 ## Alur menulis (drafting → final)
@@ -43,4 +43,4 @@ jenis: peta-naskah
 6. Update status di tabel ini & di [[Dashboard Tesis]].
 
 > [!todo] Keputusan berikutnya
-> Tetapkan domain/bahasa, data dan izin, penelaah kedua, perangkat/model, serta jadwal aktual pada bimbingan. Identitas penulis dan pembimbing telah diisi berdasarkan catatan proyek. Tanggal seminar dan penguji belum ditetapkan.
+> Konfirmasi bahasa, data dan izin, penelaah kedua, perangkat/konfigurasi, serta jadwal aktual pada bimbingan. Model dan domain mengikuti keputusan pengguna 9 Oktober 2026. Identitas penulis dan pembimbing telah diisi berdasarkan catatan proyek. Tanggal seminar dan penguji belum ditetapkan.

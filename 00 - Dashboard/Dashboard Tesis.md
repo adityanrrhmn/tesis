@@ -15,17 +15,17 @@ jenis: dashboard
 
 ## 📌 Status saat ini
 
-> [!info] Revisi bimbingan 8 Oktober 2026
+> [!info] Revisi bimbingan 9 Oktober 2026
 > - Proposal BAB I-V: **51 halaman PDF**, termasuk bagian awal dan daftar pustaka.
-> - Audit metadata **44 entri**; **32 dipakai** dalam naskah aktif. Audit tidak menjamin seluruh klaim di literatur benar atau telah direplikasi.
+> - Audit metadata **47 entri**; **33 dipakai** dalam naskah aktif. Audit tidak menjamin seluruh klaim di literatur benar atau telah direplikasi.
 > - Kompilasi, sitasi, referensi silang, dan glosarium diperiksa. Word review diperbarui dari sumber yang sama.
 > - Paket: `05 - Bimbingan/Paket Bimbingan 2026-10/` (PDF, panduan bimbingan, laporan audit).
 > - Belum ada hasil eksperimen baru atau persetujuan final yang dilaporkan.
 
 > [!todo] Keputusan dalam bimbingan
-> - [ ] Tetapkan domain, bahasa, sumber/izin data, dan pemeriksa keberhasilan tugas.
+> - [ ] Pertahankan Qwen3-4B-Instruct-2507 dan helpdesk internal; konfirmasi bahasa, sumber/izin data, dan pemeriksa keberhasilan tugas.
 > - [ ] Konfirmasi penelaah kedua serta kapasitas kurasi dan anotasi.
-> - [ ] Setujui model/perangkat dan pilot memori, waktu, serta ketelitian statistik.
+> - [ ] Konfirmasi perangkat dan pilot memori, waktu, serta ketelitian statistik untuk model utama yang telah dipilih.
 > - [ ] Tentukan tenggat bootcamp/seminar dan gaya sitasi akhir.
 
 ## 🗂️ Navigasi cepat

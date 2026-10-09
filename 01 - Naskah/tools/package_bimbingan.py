@@ -15,8 +15,8 @@ assert not any(audit['checks'].values()), 'Structural audit has unresolved issue
 for path,digest in audit['source_sha256'].items():
     assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest, f'Source changed after build: {path}'
 
-pdfname='Proposal Tesis - Bimbingan 2026-10-08.pdf'
-docxname='Proposal Tesis - Bimbingan 2026-10-08.docx'
+pdfname='Proposal Tesis - Bimbingan 2026-10-09.pdf'
+docxname='Proposal Tesis - Bimbingan 2026-10-09.docx'
 shutil.copy2(PROJECT/'LAPORAN_TESIS.pdf',OUT/pdfname)
 shutil.copy2(ROOT/'01 - Naskah/Proposal MKA - review.docx',OUT/docxname)
 pdf=fitz.open(OUT/pdfname)
@@ -30,7 +30,7 @@ def page_checks(document):
                 b[0]<-1 or b[1]<-1 or b[2]>p.rect.width+1 or b[3]>p.rect.height+1
                 for b in p.get_text('blocks'))]}
 checks={
-    'revision_date':'2026-10-08',
+    'revision_date':'2026-10-09',
     'proposal_pdf':page_checks(pdf),
     'review_docx_render_libreoffice':page_checks(word_pdf),
     'briefing_pdf':page_checks(brief),
@@ -60,10 +60,10 @@ source_files=['LAPORAN_TESIS.tex','CONFIG_TESIS.tex','ADDITIONAL_PACKAGES.tex','
               'referensi.bib','ugmtesis.cls','natbib.bst','logougm.png']
 source_files += [f'Contents/BAB_{i}.tex' for i in range(1,6)]
 source_files += [f'Contents/{name}.tex' for name in ['Abstrak_ID','Abstract_EN','Status_Bimbingan','Diagram_Arsitektur']]
-source_zip=OUT/'Sumber LaTeX - 2026-10-08.zip'
+source_zip=OUT/'Sumber LaTeX - 2026-10-09.zip'
 with zipfile.ZipFile(source_zip,'w',zipfile.ZIP_DEFLATED) as z:
     for name in source_files: z.write(PROJECT/name,name)
-    z.writestr('PETUNJUK.txt','Draf bimbingan 8 Oktober 2026. Main: LAPORAN_TESIS.tex; compiler pdfLaTeX. Jalankan pdflatex, bibtex, makeindex untuk glosarium dan akronim, lalu pdflatex dua kali. Sumber mempertahankan kelas prodi. Tidak memasukkan formulir pengesahan contoh, bab tesis yang tidak aktif, atau gambar hasil eksperimen template.\n')
+    z.writestr('PETUNJUK.txt','Draf bimbingan 9 Oktober 2026. Main: LAPORAN_TESIS.tex; compiler pdfLaTeX. Jalankan pdflatex, bibtex, makeindex untuk glosarium dan akronim, lalu pdflatex dua kali. Sumber mempertahankan kelas prodi. Tidak memasukkan formulir pengesahan contoh, bab tesis yang tidak aktif, atau gambar hasil eksperimen template.\n')
 
 (OUT/'MULAI DI SINI.txt').write_text(f'''PAKET BIMBINGAN TESIS - REVISI 8 OKTOBER 2026
 Aditya Nurrohman | 25/574386/PPA/07244
@@ -76,19 +76,20 @@ Aditya Nurrohman | 25/574386/PPA/07244
    Empat halaman: ringkasan, koreksi penting, keputusan bimbingan, latihan tanya jawab.
 4. Laporan Audit Sumber.html
    Buka dengan browser. Memuat tautan sumber primer serta batas kedalaman verifikasi.
-5. Sumber LaTeX - 2026-10-08.zip
+5. Sumber LaTeX - 2026-10-09.zip
    Sumber aktif untuk kompilasi lokal atau unggah manual ke Overleaf.
 
 YANG SUDAH DIKERJAKAN
 Bab I-V, abstrak Indonesia/Inggris, diagram, matriks enam kondisi, endpoint TCR,
 kontrol kebocoran, rencana statistik, jadwal relatif, dan metadata referensi direvisi.
-44 entri bibliografi diaudit; 32 disitasi dalam naskah aktif. Kompilasi dan integritas
+{audit['bibliography_entries']} entri bibliografi diaudit; {audit['cited_entries']} disitasi dalam naskah aktif. Kompilasi dan integritas
 sitasi, referensi silang, glosarium, serta tampilan sampel diperiksa.
 
 YANG MASIH MENJADI KEPUTUSAN BIMBINGAN
-Domain/bahasa, sumber dan izin data, penelaah kedua, model/perangkat, kelayakan pilot,
+Model utama Qwen3-4B-Instruct-2507 dan domain helpdesk internal sudah dipilih pengguna.
+Yang masih dikonfirmasi: bahasa, sumber dan izin data, penelaah kedua, perangkat, kelayakan pilot,
 target sampel dan ketelitian statistik, tenggat bootcamp/seminar, serta gaya sitasi akhir.
-Usulan di naskah bukan keputusan yang telah disetujui. Tidak ada hasil eksperimen
+Pilihan pengguna dibedakan dari persetujuan final pembimbing. Tidak ada hasil eksperimen
 atau data lapangan baru dalam paket ini. Akurasi mutlak dan persetujuan pembimbing
 tidak dijanjikan; batas bukti ditulis dalam audit.
 
@@ -102,10 +103,10 @@ Arsip sebelum revisi berada di 07 - Arsip/sebelum-bimbingan-2026-10-08/ pada wor
 names=[pdfname,docxname,'Panduan Bimbingan.pdf','Laporan Audit Sumber.html',source_zip.name,
        'MULAI DI SINI.txt','audit-bibliografi.json','audit-literatur-bab12.json',
        'audit-metodologi.json','audit-struktur.json','perangkat-teramati.json',
-       'validasi-laporan-audit.json','verifikasi-akhir.json']
+       'validasi-laporan-audit.json','verifikasi-akhir.json','buat_laporan_audit.py','integrasi-github-2026-10-09.json']
 manifest={name:hashlib.sha256((OUT/name).read_bytes()).hexdigest() for name in names}
 (OUT/'MANIFEST-SHA256.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-bundle=OUT.parent/'Paket Bimbingan 2026-10-08.zip'
+bundle=OUT.parent/'Paket Bimbingan 2026-10-09.zip'
 with zipfile.ZipFile(bundle,'w',zipfile.ZIP_DEFLATED) as z:
     for name in names+['MANIFEST-SHA256.json']: z.write(OUT/name,name)
 print(json.dumps({'pdf_pages':len(pdf),'docx_render_pages':len(word_pdf),'brief_pages':len(brief),

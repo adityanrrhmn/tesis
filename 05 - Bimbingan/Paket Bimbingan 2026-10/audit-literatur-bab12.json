@@ -282,5 +282,30 @@
     "Jenis reranker serta budget konteks; desain enam kondisi dikoordinasikan ke BAB IV.",
     "Penelusuran literatur diperbarui setelah domain final."
   ],
-  "catatan_integritas": "Tidak ada hasil eksperimen tesis atau klaim persetujuan pembimbing baru yang dibuat. Judul/topik LoRA + re-ranked RAG untuk local SLM agent workflow dipertahankan."
+  "catatan_integritas": "Tidak ada hasil eksperimen tesis atau klaim persetujuan pembimbing baru yang dibuat. Judul/topik LoRA + re-ranked RAG untuk local SLM agent workflow dipertahankan.",
+  "pembaruan_ruang_lingkup": {
+    "tanggal": "2026-10-09",
+    "jenis": "Rekonsiliasi merge origin/main dan pencatatan keputusan pengguna; bukan verifikasi ulang 17 sumber audit awal.",
+    "keputusan_pengguna": {
+      "domain": "Helpdesk internal",
+      "model": "Qwen3-4B-Instruct-2507",
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507"
+    },
+    "status_persetujuan_pembimbing": "Pilihan model dan domain merupakan keputusan penulis pada 9 Oktober 2026. Belum ada bukti persetujuan final pembimbing atas rancangan ini.",
+    "usulan_yang_digantikan": [
+      "Dukungan Python berbasis dokumentasi publik sebagai domain usulan pada draf 8 Oktober.",
+      "Qwen2.5 sebagai kandidat model utama pada draf 8 Oktober. Rujukan Qwen2.5 dalam audit awal tetap merupakan bukti historis tentang keluarga model tersebut, bukan spesifikasi model utama yang kini dipilih."
+    ],
+    "perlakuan_temuan_historis": "Tanggal audit, 17 bukti sumber, koreksi klaim, dan keputusan_belum_final pada snapshot 8 Oktober dipertahankan. Uraian pemakaian sumber dan keputusan metodologi lama dibaca sebagai catatan pada tanggal tersebut. Bagian yang menyebut model/domain belum dipilih telah digantikan oleh keputusan pengguna di atas; kelayakan dan persetujuan pembimbing tetap belum dipastikan.",
+    "keputusan_masih_dibahas": [
+      "Ruang lingkup helpdesk internal, organisasi atau sistem sasaran, jenis tugas, katalog tindakan, dan kriteria keberhasilan keadaan akhir.",
+      "Ketersediaan serta izin akses dokumen atau tiket, penyamaran informasi sensitif, versi korpus, dan pembagian kelompok latih/validasi/uji; bedakan tiket nyata dari tugas evaluasi terkurasi.",
+      "Bahasa tugas, dokumen, dan anotasi; relevansi literatur untuk bahasa dan domain yang ditetapkan.",
+      "Revision model Qwen/Qwen3-4B-Instruct-2507, mode eksekusi, kuantisasi, perangkat, batas konteks, dan kelayakan pelatihan serta inferensi melalui pilot.",
+      "Pedoman anotasi, ketersediaan penilai kedua, penyelesaian perbedaan label, target sampel, ketidakpastian estimasi, dan beban kerja berdasarkan pilot.",
+      "Reranker, anggaran konteks, kesetaraan kontrol enam kondisi, aturan pemilihan konfigurasi pada validasi, serta pembekuan himpunan uji.",
+      "Tanggal bimbingan atau bootcamp, target administrasi, dan kecukupan kontribusi penelitian menurut pembimbing."
+    ],
+    "hubungan_bibliografi": "Audit bibliografi mencatat pembaruan terpisah pada 9 Oktober untuk tiga referensi keluarga model dan bagian kartu model resmi. Pembaruan ini tidak memperluas audit awal menjadi verifikasi ulang seluruh klaim atau pembacaan lengkap semua sumber."
+  }
 }

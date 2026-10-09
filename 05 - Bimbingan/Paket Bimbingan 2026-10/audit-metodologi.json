@@ -55,5 +55,37 @@
     {"url": "https://aclanthology.org/P18-1128/", "untuk": "Statistik sesuai data/metrik", "hasil": "Halaman primer terbaca; key dror2018significance diserahkan ke agen bibliografi"},
     {"url": "https://www.jstor.org/stable/4615733", "untuk": "Holm 1979", "hasil": "Judul teridentifikasi tetapi isi tidak terbaca oleh web tool; agen bibliografi melaporkan verifikasi primer terpisah dan penambahan key holm1979simple"}
   ],
-  "catatan_integritas": "Tidak membuat data eksperimen, sampel tiket, nilai kinerja, hasil pilot, klaim power, atau persetujuan pembimbing. Manusia tetap penulis dan penanggung jawab keputusan substantif."
+  "catatan_integritas": "Tidak membuat data eksperimen, sampel tiket, nilai kinerja, hasil pilot, klaim power, atau persetujuan pembimbing. Manusia tetap penulis dan penanggung jawab keputusan substantif.",
+  "pembaruan_merge_2026_10_09": {
+    "dasar": "Instruksi pengguna menggabungkan main dengan mempertahankan Qwen3-4B dan helpdesk internal dari perubahan remote 94b319d; mempertahankan audit lokal 1e10f48.",
+    "status_entri_2026_10_08": "Bagian audit sebelumnya adalah riwayat. Usulan Python dan Qwen2.5-1.5B di dalamnya telah digantikan oleh pilihan pengguna berikut dan bukan ruang lingkup aktif.",
+    "domain_aktif": "Helpdesk internal",
+    "model_utama_aktif": "Qwen/Qwen3-4B-Instruct-2507",
+    "status_keputusan": "Pilihan peneliti/pengguna, bukan bukti persetujuan pembimbing atas seluruh rincian protokol",
+    "sumber_model": {
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+      "verifikasi": "Agen bibliografi memeriksa kartu model resmi 9 Oktober 2026; laporan keluarga memakai key qwen2025qwen3, kartu model menjadi sumber varian2507."
+    },
+    "skill_dibaca": ".claude/skills/menulis-akademik/SKILL.md",
+    "revisi_bab4": [
+      "Menetapkan domain internal helpdesk dan model utama pilihan pengguna; menghapus usulan Python/Qwen2.5 dari naskah aktif.",
+      "Tugas mencakup klasifikasi tiket, penentuan prioritas, pencarian SOP/FAQ/basis pengetahuan, ringkasan solusi, routing/status, dan penyimpanan draf lewat alat lokal.",
+      "Organisasi sumber, izin akses data, bahasa, dan penelaah belum dikonfirmasi; tidak membuat tiket atau fakta organisasi untuk menggantikannya.",
+      "Pasangan tiket-solusi historis dalam indeks hanya berasal dari kelompok latih; tiket/solusi uji tetap dikecualikan.",
+      "Opsi campuran60persen instruksi umum dan40persen instruksi domain dipertahankan sebagai desain latih sesudah audit kualitas/lisensi, bukan dataset tersedia atau komposisi optimal.",
+      "Enam kondisi, TCR objektif, kontrol kebocoran, tiga seed, analisis berpasangan, bootstrap kelompok, Holm, dan pembatasan klaim hasil tetap dipertahankan.",
+      "Phi-4-mini-instruct dan Llama-3.2-3B-Instruct menjadi perluasan opsional dengan anggaran dan enam kondisi yang sama, bukan percobaan yang diklaim telah dilakukan.",
+      "GPU nyata tetap RTX3050 VRAM6GiB; GPUCUDA minimal12GB adalah rencana akses/perangkat, bukan fasilitas teramati atau jaminan Qwen3 muat. Pilot wajib."
+    ],
+    "revisi_bab5": "Kalender Mei2026-Februari2027 dicatat sebagai rencana terdahulu dengan periode kegiatan aslinya; jadwal18minggu relatif berlaku untuk operasional setelah konfirmasi akses data/perangkat. Tidak mengklaim tahap terdahulu selesai atau tenggatFebruari disahkan.",
+    "keputusan_pelaksanaan_tersisa": [
+      "Organisasi sumber, izin penggunaan SOP/FAQ/tiket dan publikasi artefak yang telah disamarkan",
+      "Bahasa evaluasi, aturan kategori/prioritas/routing, dan penelaah",
+      "Revision hash Qwen3-4B-Instruct-2507, kuantisasi, backend, embedding dan reranker",
+      "Kelayakan memori/waktu pada perangkat eksperimen yang benar-benar tersedia",
+      "Target data/daya/jam anotasi setelah pilot; keputusan memakai campuran60/40",
+      "Tanggal bootcamp, bimbingan, dan tenggat institusi sebenarnya"
+    ],
+    "catatan_integritas": "Tidak menambah data, benchmark, nilai hasil, hasil pilot, atau persetujuan pembimbing; tidak mengganti pengamatan GPU6GiB dengan klaim fasilitas12GB."
+  }
 }

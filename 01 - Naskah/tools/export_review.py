@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import subprocess
 import json
+import shutil
 import fitz
 from docx import Document
 from docx.shared import Cm, Pt
@@ -89,7 +90,7 @@ chapters = [('Intisari','Abstrak_ID'),('Abstract','Abstract_EN'),
 config = (PROJECT / 'CONFIG_TESIS.tex').read_text(encoding='utf-8')
 title = re.search(r'\\titleind\{([^}]+)\}',config)[1]
 parts = [r'\documentclass{report}\begin{document}',
-         r'\title{Proposal Tesis: '+title+r'}\author{Aditya Nurrohman — 25/574386/PPA/07244}\date{Revisi 8 Oktober 2026}\maketitle',
+         r'\title{Proposal Tesis: '+title+r'}\author{Aditya Nurrohman — 25/574386/PPA/07244}\date{Revisi 9 Oktober 2026}\maketitle',
          r'\chapter*{Status draf bimbingan}',
          'Salinan Word untuk komentar. PDF LaTeX merupakan acuan tata halaman. Sitasi Word diproses dengan CSL APA edisi ke-7; PDF mempertahankan gaya penulis–tahun bawaan template. Keselarasan gaya akhir dikonfirmasi dengan pembimbing.',
          clean((PROJECT/'Contents/Status_Bimbingan.tex').read_text(encoding='utf-8'))]
@@ -141,4 +142,7 @@ for table in doc.tables:
                 for run in para.runs:
                     run.font.size = Pt(10)
 doc.save(target)
+reader_copy=ROOT/'00 - Naskah Final (DOCX)'/'Proposal.docx'
+reader_copy.parent.mkdir(parents=True,exist_ok=True)
+shutil.copy2(target,reader_copy)
 print(json.dumps({'output':str(target),'paragraphs':len(doc.paragraphs),'tables':len(doc.tables),'bytes':target.stat().st_size}))

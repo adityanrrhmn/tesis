@@ -31,5 +31,5 @@ for i, command in enumerate(steps, 1):
 audit = subprocess.run(['python',str(Path(__file__).with_name('audit_proposal.py'))],cwd=ROOT)
 if audit.returncode:
     raise SystemExit('Audit flagged issues; inspect audit-struktur.json before packaging.')
-shutil.copy2(PROJECT/'LAPORAN_TESIS.pdf',OUT/'Proposal Tesis - Bimbingan 2026-10-08.pdf')
+shutil.copy2(PROJECT/'LAPORAN_TESIS.pdf',OUT/'Proposal Tesis - Bimbingan 2026-10-09.pdf')
 print('PDF compiled and structural audit passed.')

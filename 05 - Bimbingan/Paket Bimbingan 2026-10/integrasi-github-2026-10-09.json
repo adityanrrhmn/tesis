@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-09",
+  "timezone": "Asia/Jakarta",
+  "local_revision_commit": "1e10f48",
+  "remote_revision_commit": "94b319d939bb2267f7a7f849687b4fe61616a248",
+  "user_instruction": "Gabungkan ke main dengan mempertahankan Qwen3-4B + helpdesk internal",
+  "retained_decisions": {
+    "primary_model": "Qwen/Qwen3-4B-Instruct-2507",
+    "domain": "Helpdesk internal berbasis pengetahuan organisasi"
+  },
+  "retained_audit_corrections": [
+    "Enam kondisi LoRA x retrieval dan endpoint keberhasilan eksekusi",
+    "Koreksi klaim TinyAgent, RankRAG, LEGOMem, serta batas klaim kebaruan",
+    "Pemisahan data dan pengendalian kebocoran serta analisis berpasangan",
+    "Tidak memasukkan formulir pengesahan contoh atau hasil eksperimen rekaan"
+  ],
+  "still_to_confirm": [
+    "Organisasi, akses dan izin dokumen/tiket, serta bahasa evaluasi",
+    "Ketersediaan penelaah kedua dan kapasitas kurasi",
+    "Perangkat eksperimen dan kelayakan Qwen3 melalui pilot",
+    "Ukuran sampel, konfigurasi akhir, dan tenggat akademik aktual",
+    "Persetujuan pembimbing dan format sitasi akhir"
+  ],
+  "evidence_limits": [
+    "Pemilihan pengguna bukan bukti persetujuan final pembimbing.",
+    "Spesifikasi RTX 3050 6 GiB adalah observasi mesin 8 Oktober; rencana perangkat 12 GB dari GitHub bukan bukti perangkat tersebut tersedia.",
+    "Audit literatur inti bertanggal 8 Oktober tetap merupakan catatan historis; tiga metadata model tambahan diverifikasi pada 9 Oktober.",
+    "Paket bertanggal 8 Oktober mempertahankan kondisi sebelum penggabungan; paket 9 Oktober menjadi keluaran terbaru."
+  ]
+}

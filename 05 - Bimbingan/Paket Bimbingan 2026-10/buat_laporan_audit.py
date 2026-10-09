@@ -25,12 +25,14 @@ STATUS_LABELS = {
     "verified_metadata_enriched": "Metadata dicocokkan dan dilengkapi",
     "corrected_metadata": "Metadata dikoreksi",
     "new_verified_reference": "Referensi baru; metadata dicocokkan",
+    "verified_metadata_added_from_remote_merge": "Referensi hasil merge; metadata dicocokkan pada pembaruan",
 }
 DEPTH_LABELS = {
     "metadata_only": "Metadata",
     "metadata_and_abstract": "Metadata dan abstrak",
     "targeted_fulltext_passages": "Bagian teks lengkap yang relevan",
     "metadata_abstract_and_selected_fulltext_passages": "Metadata, abstrak, dan bagian teks lengkap yang relevan",
+    "selected_model_card_passages": "Bagian kartu model resmi yang relevan",
 }
 FIELD_LABELS = {
     "author": "Penulis", "title": "Judul", "year": "Tahun",
@@ -72,6 +74,12 @@ def bullets(items: list[str]) -> str:
     return "<ul>" + "".join(f"<li>{h(item)}</li>" for item in items) + "</ul>"
 
 
+def date_label(value: str) -> str:
+    day = date.fromisoformat(value)
+    months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+    return f"{day.day} {months[day.month-1]} {day.year}"
+
+
 def load_inputs() -> tuple[dict, dict]:
     claims = json.loads(CLAIMS.read_text(encoding="utf-8-sig"))
     bib = json.loads(BIBLIOGRAPHY.read_text(encoding="utf-8-sig"))
@@ -93,6 +101,14 @@ def load_inputs() -> tuple[dict, dict]:
         assert entry["primary_source_urls"], f"Sumber primer tidak dicantumkan: {entry['key']}"
     for correction in claims["koreksi_utama"]:
         assert set(correction.get("sumber", [])) <= set(claim_keys), "Koreksi merujuk sumber inti tak dikenal"
+    update = claims.get("pembaruan_ruang_lingkup")
+    if update:
+        for field in ("tanggal", "jenis", "keputusan_pengguna", "status_persetujuan_pembimbing", "usulan_yang_digantikan", "perlakuan_temuan_historis", "keputusan_masih_dibahas", "hubungan_bibliografi"):
+            assert field in update, f"Field pembaruan lingkup hilang: {field}"
+        assert {"domain", "model", "model_id"} <= update["keputusan_pengguna"].keys()
+        assert date.fromisoformat(update["tanggal"]) >= date.fromisoformat(claims["tanggal_audit"])
+    for audit in bib.get("incremental_audits", []):
+        assert set(audit["added_keys"]) <= set(bib_keys), "Pembaruan bibliografi merujuk key tak dikenal"
     return claims, bib
 
 
@@ -100,14 +116,12 @@ def render(claims: dict, bib: dict) -> str:
     core = {s["key"]: s for s in claims["sumber"]}
     counts = Counter(e["status"] for e in bib["entries"])
     depth_counts = Counter(e.get("evidence_depth", "not_recorded") for e in bib["entries"])
-    audit_day = date.fromisoformat(claims["tanggal_audit"])
-    months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
-    audit_date_label = f"{audit_day.day} {months[audit_day.month-1]} {audit_day.year}"
-    assert claims["tanggal_audit"] == bib["audit_date"], "Tanggal kedua audit berbeda; perlu label tanggal terpisah"
+    update = claims.get("pembaruan_ruang_lingkup")
+    report_date = max(claims["tanggal_audit"], bib.get("last_updated", bib["audit_date"]), update["tanggal"] if update else claims["tanggal_audit"])
     hash_rows = [[h(p.name), f"<code>{sha256(p.read_bytes()).hexdigest()}</code>"] for p in (CLAIMS, BIBLIOGRAPHY)]
     pieces = ["""<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Laporan Audit Sumber Proposal — 8 Oktober 2026</title>
+<title>Laporan Audit Sumber Proposal — __REPORT_DATE__</title>
 <style>
 :root{color-scheme:light;--ink:#172c3b;--line:#c8d3d9;--muted:#52616b;--pale:#edf3f6}
 *{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:var(--ink);font:15px/1.55 Georgia,'Times New Roman',serif}
@@ -120,16 +134,24 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed;
 </style></head><body><main id="awal">
 <div class="eyebrow">Paket bimbingan tesis · Audit sumber</div>
 <h1>Laporan Audit Sumber Proposal</h1>
-<p><strong>Tanggal audit: 8 Oktober 2026 · Asia/Jakarta.</strong> Laporan lokal ini merangkum dua berkas audit untuk membantu pemeriksaan klaim dan bibliografi sebelum bimbingan.</p>
+<p><strong>Audit klaim: __CLAIM_DATE__ · Audit bibliografi awal: __BIB_DATE__ · Pembaruan laporan: __REPORT_DATE__ · Asia/Jakarta.</strong> Laporan lokal ini membedakan bukti audit awal dari perubahan lingkup dan tambahan bibliografi setelah merge.</p>
 <div class="notice">Audit metadata dan pemeriksaan klaim mempunyai cakupan berbeda. Status metadata yang dicocokkan tidak membuktikan seluruh klaim ilmiah, replikasi hasil, atau kelengkapan literatur. Laporan ini tidak menyatakan proposal telah disetujui pembimbing.</div>
 <nav aria-label="Daftar isi"><a href="#ringkasan">Cakupan</a><a href="#koreksi">Koreksi klaim</a><a href="#sumber-inti">Sumber inti BAB I–II</a><a href="#metadata">Bibliografi lengkap</a><a href="#tindak-lanjut">Tindak lanjut</a><a href="#asal">Berkas asal</a></nav>
 <p class="screen-only small">Untuk mencetak atau menyimpan PDF, gunakan Ctrl+P. Seluruh isi laporan tampil tanpa koneksi jaringan; membuka tautan sumber memerlukan akses ke situs masing-masing.</p>
 """]
+    if update:
+        selected = update["keputusan_pengguna"]
+        pieces.append(f'<section id="pembaruan"><h2>Pembaruan lingkup — {h(date_label(update["tanggal"]))}</h2><div class="notice"><strong>Pilihan penulis saat ini:</strong> {h(selected["model"])} pada domain {h(selected["domain"])}. ID model: <code>{h(selected["model_id"])}</code>.<p>{h(update["status_persetujuan_pembimbing"])}</p></div>')
+        pieces.append(f'<p>{h(update["jenis"])}</p><h3>Usulan sebelumnya yang digantikan</h3>' + bullets(update["usulan_yang_digantikan"]))
+        pieces.append(f'<p>{h(update["perlakuan_temuan_historis"])}</p><p>{h(update["hubungan_bibliografi"])}</p></section>')
     pieces.append(f'<div class="summary"><div><strong>{len(core)}</strong><span>rujukan inti BAB I–II</span></div><div><strong>{len(bib["entries"])}</strong><span>entri metadata bibliografi</span></div><div><strong>{len(claims["koreksi_utama"]) + len(bib.get("chapter3_corrections", []))}</strong><span>catatan koreksi klaim / teori</span></div></div>')
     pieces.append('<section id="ringkasan"><h2>Cakupan dan batas verifikasi</h2>')
     pieces.append(f'<p><strong>BAB I–II.</strong> {h(claims["ruang_lingkup"])}</p><p>{h(claims["batas_verifikasi"])}</p>')
     pieces.append(f'<p><strong>Bibliografi dan BAB III.</strong> {h(bib["scope"])}</p><p>{h(bib["method"])}</p>')
     pieces.append(bullets(bib["limits"]))
+    for incremental in bib.get("incremental_audits", []):
+        references = ", ".join(f'<a href="#{ident("bib-", k)}"><code>{h(k)}</code></a>' for k in incremental["added_keys"])
+        pieces.append(f'<h3>Pembaruan bibliografi {h(date_label(incremental["date"]))}</h3><p>{h(incremental["reason"])}</p><p><strong>Referensi tambahan:</strong> {references}. <strong>Entri audit sebelumnya dipertahankan:</strong> {h(incremental["preserved_prior_entries"])}.</p><p>{h(incremental["verification_scope"])}</p>')
     pieces.append(table(["Status entri metadata", "Jumlah", "Kode pada JSON"], [[h(STATUS_LABELS.get(k,k)),str(v),f'<code>{h(k)}</code>'] for k,v in counts.items()]))
     pieces.append(table(["Kedalaman bukti yang dicatat", "Jumlah entri"], [[h(DEPTH_LABELS.get(k, "Belum dicatat per entri" if k == "not_recorded" else k)),str(v)] for k,v in depth_counts.items()]))
     pieces.append('<p class="small muted">Jumlah pada dua tabel berbeda sudut pandang: status mencatat perubahan metadata, sedangkan kedalaman bukti menunjukkan bagian sumber yang diperiksa. Sumber inti BAB I–II juga mempunyai rincian bukti tersendiri di bawah.</p></section>')
@@ -139,14 +161,14 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed;
         references = "".join(f'<p><a href="#{ident("inti-", k)}"><code>{h(k)}</code></a></p>' for k in c.get("sumber", []))
         evidence = references + url_list(urls) if urls else "Penajaman definisi dan rancangan penelitian; bukan klaim dari satu publikasi."
         corrections.append([h(c["klaim_lama"]),h(c["putusan"]),h(c["tindakan"]),evidence])
-    pieces.append('<section id="koreksi"><h2>Koreksi klaim BAB I–II</h2>')
+    pieces.append(f'<section id="koreksi"><h2>Koreksi klaim BAB I–II — audit {h(date_label(claims["tanggal_audit"]))}</h2><p>Temuan berikut mencatat masalah pada draf sebelum audit awal. Uraian metodologi lama merupakan riwayat koreksi; keputusan model dan domain saat ini mengikuti pembaruan lingkup di atas.</p>')
     pieces.append(table(["Klaim pada draf sebelumnya", "Penilaian", "Koreksi / tindakan", "Sumber primer"], corrections, "corrections"))
-    pieces.append('<h2>Koreksi teori BAB III</h2>')
+    pieces.append(f'<h2>Koreksi teori BAB III — audit {h(date_label(bib["audit_date"]))}</h2>')
     pieces.append(table(["Masalah pada draf sebelumnya", "Perbaikan", "Sumber primer"], [[h(c["issue"]),h(c["action"]),url_list(c.get("sources", []))] for c in bib.get("chapter3_corrections", [])]))
-    pieces.append(f'</section><section id="sumber-inti" class="new-page"><h2>Bukti untuk {len(core)} rujukan inti BAB I–II</h2><p>Rincian berikut mempertahankan batas penafsiran dan lokasi bukti dari audit klaim. Ringkasan bukti adalah parafrasa, bukan kutipan langsung.</p>')
+    pieces.append(f'</section><section id="sumber-inti" class="new-page"><h2>Bukti untuk {len(core)} rujukan inti BAB I–II</h2><p>Rincian berikut mempertahankan batas penafsiran dan lokasi bukti dari audit {h(date_label(claims["tanggal_audit"]))}. Ringkasan bukti adalah parafrasa, bukan kutipan langsung. Pemakaian sumber dicatat menurut draf pada tanggal audit; bagian ini tidak menyatakan seluruh sumber diperiksa ulang setelah merge.</p>')
     for i,s in enumerate(claims["sumber"],1):
         pieces.append(f'<article class="source-card" id="{ident("inti-",s["key"])}"><h3>{i}. {h(s["judul"])}</h3><p class="key"><code>{h(s["key"])}</code> · <a href="#{ident("bib-",s["key"])}">Lihat metadata</a></p>')
-        for field,label in [("jenis_bukti","Jenis bukti"),("versi","Versi"),("bagian","Lokasi bukti"),("bukti_parafrasa","Bukti"),("batas","Batas penafsiran"),("pemakaian","Pemakaian dalam proposal")]:
+        for field,label in [("jenis_bukti","Jenis bukti"),("versi","Versi"),("bagian","Lokasi bukti"),("bukti_parafrasa","Bukti"),("batas","Batas penafsiran"),("pemakaian","Pemakaian dalam draf pada tanggal audit awal")]:
             if s.get(field): pieces.append(f'<p><strong>{h(label)}:</strong> {h(s[field])}</p>')
         pieces.append(url_list(source_urls(s)) + '</article>')
     pieces.append('</section><section id="metadata" class="new-page"><h2>Seluruh entri audit bibliografi</h2><p>Nilai metadata dan perubahan sebelum–sesudah diambil dari JSON audit. Notasi BibTeX pada nama atau judul dipertahankan di tabel agar nilai dapat diperiksa kembali.</p>')
@@ -159,6 +181,7 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed;
         if e.get("evidence_depth"):
             pieces.append(f'<span class="badge">{h(DEPTH_LABELS.get(e["evidence_depth"],e["evidence_depth"]))}</span>')
         pieces.append(f'<p><strong>Catatan verifikasi:</strong> {h(e["verification_note"])}</p>')
+        pieces.append(f'<p class="small"><strong>Tanggal pemeriksaan entri:</strong> {h(date_label(e.get("verified_on", bib["audit_date"])))}.</p>')
         if "full_paper_read_in_this_audit" in e:
             read_label = "Ya" if e["full_paper_read_in_this_audit"] else "Tidak; bagian yang diperiksa mengikuti kedalaman bukti di atas"
             pieces.append(f'<p class="small"><strong>Seluruh naskah dibaca dalam audit metadata:</strong> {read_label}.</p>')
@@ -169,12 +192,19 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed;
             pieces.append(table(["Field", "Sebelum", "Sesudah"],[[h(FIELD_LABELS.get(k,k)),h(c.get("before")),h(c.get("after"))] for k,c in e["changes"].items()]))
         else: pieces.append('<p class="small">Tidak ada perubahan metadata yang dicatat.</p>')
         pieces.append('<p><strong>Sumber primer:</strong></p>' + url_list(e["primary_source_urls"]))
-        extras = {k:v for k,v in e.items() if k not in {"key","metadata","status","type","evidence_depth","verification_note","verified_fields","changes","primary_source_urls","full_paper_read_in_this_audit"}}
+        card = e.get("model_card_evidence")
+        if card:
+            pieces.append(f'<h3>Bukti tambahan dari kartu model</h3><p><strong>Tanggal:</strong> {h(date_label(card["verified_on"]))}. <strong>Kedalaman:</strong> {h(DEPTH_LABELS.get(card["evidence_depth"],card["evidence_depth"]))}.</p><p>{link(card["primary_source_url"])}</p>')
+            pieces.append(table(["Field kartu model", "Fakta / batas verifikasi"], [[h(k),h(v)] for k,v in card["facts"].items()], "metadata"))
+        extras = {k:v for k,v in e.items() if k not in {"key","metadata","status","type","evidence_depth","verification_note","verified_fields","changes","primary_source_urls","full_paper_read_in_this_audit","verified_on","model_card_evidence"}}
         if extras: pieces.append(f'<p class="small">Catatan tambahan: {h(json.dumps(extras,ensure_ascii=False))}</p>')
         pieces.append('<p class="toplink"><a href="#metadata">Kembali ke indeks bibliografi</a></p></article>')
     pieces.append('</section><section id="tindak-lanjut" class="new-page"><h2>Keputusan dan pemeriksaan berikutnya</h2>')
+    if update:
+        pieces.append(f'<h3>Hal yang masih dibahas setelah pilihan {h(date_label(update["tanggal"]))}</h3>' + bullets(update["keputusan_masih_dibahas"]))
+        pieces.append(f'<h3>Catatan keputusan pada audit {h(date_label(claims["tanggal_audit"]))} — historis</h3><p>{h(update["perlakuan_temuan_historis"])}</p>')
     pieces.append(bullets(claims.get("keputusan_belum_final",[])))
-    pieces.append(f'<p>{h(claims.get("catatan_integritas",""))}</p><h3>Penelusuran pelengkap</h3>')
+    pieces.append(f'<p>{h(claims.get("catatan_integritas",""))}</p><h3>Penelusuran pelengkap pada audit awal</h3>')
     for s in claims.get("penelusuran_pelengkap",[]):
         if "kueri" in s:
             pieces.append(f'<p><strong>Kueri:</strong> <code>{h(s["kueri"])}</code><br><strong>Domain:</strong> {h(", ".join(s.get("domain",[])))}<br>{h(s.get("catatan",""))}</p>')
@@ -183,10 +213,13 @@ table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed;
     pieces.append('</section><section id="asal"><h2>Berkas asal dan reproduksi laporan</h2>')
     for path in (CLAIMS, BIBLIOGRAPHY, ROOT / "buat_laporan_audit.py"):
         pieces.append(f'<p><a href="{quote(path.name)}">{h(path.name)}</a></p>')
+    integration = ROOT / "integrasi-github-2026-10-09.json"
+    if update and integration.is_file():
+        pieces.append(f'<p><a href="{quote(integration.name)}">{h(integration.name)}</a> — catatan keputusan integrasi; bukan bukti verifikasi ulang sumber.</p>')
     pieces.append('<p class="small">Bangun ulang dari folder paket dengan <code>python buat_laporan_audit.py</code>. Generator memeriksa skema minimal, jumlah entri, rujukan internal, dan bentuk URL. Generator tidak menguji ulang ketersediaan situs sumber.</p>')
     pieces.append(table(["Berkas sumber", "SHA-256 snapshot yang dirender"],hash_rows))
     pieces.append('</section><footer>Laporan untuk pemeriksaan dan diskusi bimbingan. Klaim metodologis tetap harus diuji pada data serta perangkat yang ditetapkan. Dokumen ini tidak memuat hasil eksperimen tesis baru.</footer></main></body></html>')
-    return "\n".join(pieces).replace("8 Oktober 2026", audit_date_label)
+    return "\n".join(pieces).replace("__CLAIM_DATE__", date_label(claims["tanggal_audit"])).replace("__BIB_DATE__", date_label(bib["audit_date"])).replace("__REPORT_DATE__", date_label(report_date))
 
 
 class Inspector(HTMLParser):
@@ -229,6 +262,11 @@ def validate(html: str, claims: dict, bib: dict) -> dict:
             local.append(href)
     return {
         "schema_version":1, "audit_date":claims["tanggal_audit"],
+        "bibliography_initial_audit_date":bib["audit_date"],
+        "bibliography_last_updated":bib.get("last_updated",bib["audit_date"]),
+        "scope_update_date":claims.get("pembaruan_ruang_lingkup",{}).get("tanggal"),
+        "historical_scope_preserved":bool(claims.get("pembaruan_ruang_lingkup")),
+        "current_user_selection":claims.get("pembaruan_ruang_lingkup",{}).get("keputusan_pengguna"),
         "report":OUTPUT.name, "source_schema_validation":"passed",
         "core_sources":parsed.classes["source-card"], "bibliography_entries":parsed.classes["bib-entry"],
         "metadata_status_counts":dict(Counter(e["status"] for e in bib["entries"])),
@@ -247,8 +285,8 @@ def main() -> None:
     claims,bib = load_inputs()
     html = render(claims,bib)
     result = validate(html,claims,bib)
-    OUTPUT.write_text(html,encoding="utf-8")
-    VALIDATION.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    OUTPUT.write_text(html,encoding="utf-8",newline="\n")
+    VALIDATION.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8",newline="\n")
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 

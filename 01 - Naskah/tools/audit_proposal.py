@@ -50,7 +50,7 @@ checks = {
     'build_attention': warnings,
 }
 result = {
-    'revision_date': '2026-10-08',
+    'revision_date': '2026-10-09',
     'scope': 'Active proposal source only; not archived templates or the unfinished thesis project.',
     'limits': 'Structural checks do not prove factual accuracy, novelty, institutional acceptance, or experimental results.',
     'bibliography_entries': len(keys), 'cited_entries': len(cited),
