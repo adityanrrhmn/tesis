@@ -1,28 +1,52 @@
+% GLOSARIUM.tex — definisi istilah (\gls{kunci}) dan singkatan.
+
 % === ISTILAH ===
 
-\newglossaryentry{finetuning}{
-    name={\textit{fine-tuning}},
-    description={Proses penyesuaian lanjutan model terlatih (\textit{pre-trained}) pada data tugas atau domain tertentu agar berkinerja lebih baik pada tugas tersebut}
+\newglossaryentry{ensemble}{
+    name={\textit{ensemble}},
+    description={Gabungan beberapa model prediktif yang keluarannya dikombinasikan menjadi satu prediksi}
 }
-
-\newglossaryentry{reranking}{
-    name={\textit{re-ranking}},
-    description={Tahap penyusunan ulang peringkat dokumen/pasase hasil pencarian tahap awal agar dokumen yang paling relevan menempati posisi teratas sebelum diberikan ke model generatif}
+\newglossaryentry{contextualbandit}{
+    name={\textit{contextual bandit}},
+    description={Kerangka pengambilan keputusan berurutan yang memilih satu aksi berdasarkan vektor konteks dan hanya mengamati imbalan dari aksi yang dipilih}
 }
-
-\newglossaryentry{workflow}{
-    name={\textit{workflow automation}},
-    description={Otomatisasi rangkaian tugas atau proses kerja yang sebelumnya dilakukan manual, pada konteks ini dijalankan oleh agen berbasis model bahasa}
+\newglossaryentry{conceptdrift}{
+    name={\textit{concept drift}},
+    description={Perubahan hubungan statistik antara masukan dan keluaran data seiring waktu sehingga model yang dilatih pada data lama kehilangan ketepatan}
+}
+\newglossaryentry{donorfatigue}{
+    name={\textit{donor fatigue}},
+    description={Penurunan respons donatur akibat permintaan atau pesan donasi yang terlalu sering}
+}
+\newglossaryentry{primaldual}{
+    name={\textit{primal-dual}},
+    description={Skema optimisasi berkendala yang memperbarui variabel keputusan dan pengali Lagrange secara bergantian}
+}
+\newglossaryentry{regret}{
+    name={\textit{regret}},
+    description={Selisih kumulatif antara imbalan kebijakan terbaik dan imbalan kebijakan yang dijalankan}
+}
+\newglossaryentry{checkouttertinggal}{
+    name={\textit{checkout} tertinggal},
+    description={Transaksi donasi yang telah dibuat donatur tetapi belum diselesaikan pembayarannya}
+}
+\newglossaryentry{temporalsplit}{
+    name={\textit{temporal split}},
+    description={Pemisahan data latih dan data uji berdasarkan urutan waktu sehingga data uji selalu lebih baru daripada data latih}
 }
 
 % === SINGKATAN ===
 
 \newacronym{ai}{AI}{\textit{Artificial Intelligence}}
-\newacronym{nlp}{NLP}{\textit{Natural Language Processing}}
+\newacronym{mas}{MAS}{\textit{Multi-Agent System}}
 \newacronym{llm}{LLM}{\textit{Large Language Model}}
-\newacronym{slm}{SLM}{\textit{Small Language Model}}
-\newacronym{lora}{LoRA}{\textit{Low-Rank Adaptation}}
-\newacronym{peft}{PEFT}{\textit{Parameter-Efficient Fine-Tuning}}
-\newacronym{rag}{RAG}{\textit{Retrieval-Augmented Generation}}
+\newacronym{crm}{CRM}{\textit{Customer Relationship Management}}
+\newacronym{cs}{CS}{\textit{Customer Service}}
+\newacronym{ucb}{UCB}{\textit{Upper Confidence Bound}}
+\newacronym{linucb}{LinUCB}{\textit{Linear Upper Confidence Bound}}
+\newacronym{cvr}{CVR}{\textit{Constraint Violation Rate}}
 \newacronym{api}{API}{\textit{Application Programming Interface}}
-\newacronym{gpu}{GPU}{\textit{Graphics Processing Unit}}
+\newacronym{json}{JSON}{\textit{JavaScript Object Notation}}
+\newacronym{gbdt}{GBDT}{\textit{Gradient Boosting Decision Tree}}
+\newacronym{sarimax}{SARIMAX}{\textit{Seasonal Autoregressive Integrated Moving Average with Exogenous Regressors}}
+\newacronym{mae}{MAE}{\textit{Mean Absolute Error}}

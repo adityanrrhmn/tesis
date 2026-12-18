@@ -1,75 +1,79 @@
-Bab ini menyajikan tinjauan tematik atas penelitian yang relevan dengan adaptasi model kecil, retrieval, pemeringkatan ulang, dan agen alur kerja. Pembahasan membedakan temuan yang dilaporkan peneliti terdahulu dari implikasinya bagi rancangan tesis. Tinjauan ini merupakan pemilihan literatur yang relevan dengan pertanyaan penelitian, bukan tinjauan sistematis yang mengklaim cakupan seluruh publikasi.
+% BAB II — TINJAUAN PUSTAKA
+Tinjauan ini disusun menurut empat komponen arsitektur yang diusulkan: peramalan dengan \gls{ensemble} heterogen, pemilihan aksi dengan \gls{contextualbandit}, pengendalian kendala, dan koordinasi antaragen. Dua subbab berikutnya membahas pustaka tentang domain penerapan dan cara mengevaluasi kebijakan secara \textit{offline}.
 
-\section{Small Language Model untuk Penerapan Lokal}
-Ukuran model merupakan salah satu pertimbangan penerapan lokal. TinyLlama menyediakan model 1,1 miliar parameter \citep{zhang2024tinyllama}, sedangkan Phi-3-mini berukuran 3,8 miliar parameter dilaporkan dapat dijalankan pada ponsel dengan kinerja yang kompetitif pada tolok ukur dalam laporannya \citep{abdin2024phi3}. Qwen2.5 menyediakan pilihan model dasar, model yang telah disetel untuk instruksi, serta versi terkuantisasi \citep{qwen2024qwen25}. Ketiga publikasi tersebut menjadi sumber mengenai pilihan model dan karakteristiknya, bukan bukti bahwa suatu kandidat sudah memenuhi kebutuhan alur kerja penelitian ini.
+\section{Peramalan dengan \textit{Ensemble} Heterogen dan Bobot Dinamis}
+Gagasan menggabungkan beberapa peramal telah dikaji lebih dari setengah abad. \citet{wang2023forecast} merangkum perkembangan tersebut dan mencatat bahwa kombinasi sederhana sering sulit dikalahkan oleh skema pembobotan yang rumit, sehingga pilihan skema bobot perlu dibenarkan secara empiris. Kompetisi M4 memberi bukti berskala besar: dari 17 metode paling akurat, 12 merupakan kombinasi, dan pemenangnya adalah pendekatan hibrida statistik dan pembelajaran mesin \citep{makridakis2020m4}. Temuan ini menjadi dasar keputusan penelitian ini untuk memadukan keluarga model yang berbeda, bukan beberapa varian dari keluarga yang sama.
 
-Implikasinya, pemilihan model perlu disertai pengujian awal pada perangkat sasaran dan contoh tugas yang representatif. Istilah model kecil dalam proposal digunakan secara operasional berdasarkan ukuran model dan kemampuannya dijalankan pada perangkat penelitian. Identitas model, presisi, panjang konteks, dan kebutuhan memorinya harus dilaporkan agar makna ``lokal'' dapat diperiksa.
+Pada sisi deret waktu, Prophet memodelkan data sebagai penjumlahan tren, musiman, dan efek hari libur \citep{taylor2018forecasting}; keluarga ARIMA musiman dengan regresor eksogen dibahas luas oleh \citet{hyndman2021forecasting}. Pada sisi \textit{gradient boosting}, XGBoost memperkenalkan sistem \textit{tree boosting} yang terukur untuk data jarang \citep{chen2016xgboost}, LightGBM mempercepat pelatihan melalui \textit{gradient-based one-side sampling} dan \textit{exclusive feature bundling} \citep{ke2017lightgbm}, dan CatBoost menangani fitur kategorikal dengan \textit{ordered boosting} untuk mengurangi \textit{prediction shift} \citep{prokhorenkova2018catboost}. Ketiganya dirancang untuk data tabular dan tidak memodelkan struktur musiman secara eksplisit, sedangkan model deret waktu tidak leluasa menyerap fitur perilaku. Perbedaan asumsi itulah yang membuat kombinasi lintas keluarga menarik.
 
-\section{Adaptasi Perilaku melalui LoRA}
-\citet{hu2022lora} mengusulkan pelatihan matriks pembaruan berperingkat rendah dengan membekukan bobot model dasar. Evaluasi pada model dan tugas dalam penelitian tersebut menunjukkan bahwa pengurangan parameter yang dilatih dapat mempertahankan kualitas adaptasi. Penghematan parameter tidak dengan sendirinya menjamin keberhasilan pada semua tugas. QLoRA memperluas pendekatan ini dengan model dasar terkuantisasi 4-bit dan adapter LoRA untuk mengurangi kebutuhan memori pelatihan \citep{dettmers2023qlora}.
+Bobot kombinasi yang tetap menjadi masalah ketika data bergeser. \citet{gama2014survey} memetakan strategi adaptasi terhadap \gls{conceptdrift}, termasuk \gls{ensemble} yang bobot anggotanya diperbarui mengikuti kinerja terkini. Dasar teoretis pembobotan eksponensial berbasis galat tersedia dalam kerangka prediksi dengan nasihat pakar \citep{cesabianchi2006prediction}. Sebaran prediksi antaranggota \gls{ensemble} juga dapat dibaca sebagai ukuran ketidakpastian, sebagaimana ditunjukkan pada \textit{deep ensembles} \citep{lakshminarayanan2017simple}. Untuk prediksi peluang, \citet{niculescu2005predicting} menunjukkan bahwa model \textit{boosting} menghasilkan probabilitas yang terdistorsi dan perlu dikalibrasi, misalnya dengan \textit{Platt scaling} atau regresi isotonik. Penelitian ini memakai ketiga gagasan tersebut sekaligus, yaitu bobot dinamis, ketidakpastian dari sebaran anggota, dan kalibrasi peluang, lalu meneruskan keluarannya ke pengambil keputusan.
+% TODO: [PERLU VERIFIKASI REFERENSI: dynamic model weighting / dynamic ensemble selection untuk peramalan deret waktu; studi yang memakai ketidaksepakatan ensemble GBDT+deret waktu sebagai ketidakpastian]
 
-Bagi tesis ini, fungsi LoRA yang diuji adalah adaptasi terhadap instruksi, format keluaran, dan pola pemanggilan alat. Hal itu perlu dibedakan dari penyimpanan fakta domain dalam parameter. \citet{ovadia2024ftrag} membandingkan injeksi pengetahuan melalui \textit{unsupervised fine-tuning} dan RAG; hasil pada tugas mereka mendukung RAG, tetapi tidak menguji pertanyaan yang sama dengan pelatihan perilaku agen secara tersupervisi. Karena itu, hasil tersebut tidak dijadikan alasan untuk menganggap fine-tuning dan RAG selalu saling menggantikan.
+\section{\textit{Contextual Bandit} dan LinUCB}
+\citet{li2010contextual} memformulasikan rekomendasi artikel berita sebagai \gls{contextualbandit} dan mengusulkan \gls{linucb}, yang mengasumsikan imbalan linier terhadap vektor konteks dan memilih aksi dengan batas keyakinan atas tertinggi. Analisis \gls{regret} untuk varian algoritma tersebut diberikan oleh \citet{chu2011contextual}, sedangkan \citet{abbasi2011improved} memperketat himpunan keyakinan untuk \textit{bandit} linier stokastik. Pengantar menyeluruh tersedia pada \citet{slivkins2019introduction} dan \citet{lattimore2020bandit}. Seluruh karya ini memaksimalkan imbalan tanpa memperhitungkan sumber daya yang dikonsumsi aksi. Konteks pada karya-karya tersebut juga berupa fitur mentah pengguna dan butir, bukan keluaran model peramalan yang disertai ukuran ketidakpastian.
+% TODO: [PERLU VERIFIKASI REFERENSI: contextual bandit pada notifikasi atau penggalangan dana] -- penelusuran awal tidak menemukan studi berkendala pada domain donasi.
 
-\section{RAG dan Kualitas Konteks}
-\citet{lewis2020rag} menggabungkan memori parametrik dengan indeks pengetahuan eksternal untuk tugas bahasa yang membutuhkan pengetahuan. Model RAG dalam studi awal tersebut juga dilatih; RAG bukan sinonim dari sistem tanpa fine-tuning. Dalam usulan tesis, retrieval menyediakan dokumen domain pada waktu inferensi, sementara LoRA merupakan intervensi adaptasi pada model pembangkit. Pemisahan kedua peran ini memungkinkan pengujian kontribusinya secara lebih jelas.
+\section{\textit{Bandit} Berkendala dan Pendekatan \textit{Primal-Dual}}
+Kendala sumber daya pertama kali ditangani secara umum dalam model \textit{bandits with knapsacks}: setiap aksi mengonsumsi sumber daya terbatas, dan proses berhenti ketika salah satu sumber daya habis \citep{badanidiyuru2018bandits}. Salah satu algoritme pada karya tersebut bekerja secara \gls{primaldual} dengan memelihara harga bayangan bagi tiap sumber daya. \citet{agrawal2016linear} membawa model ini ke \textit{bandit} kontekstual linier. Garis penelitian lain menuntut kendala dipenuhi pada setiap putaran. \citet{amani2019linear} mengkaji \textit{bandit} linier dengan kendala keamanan linier yang parameternya tidak diketahui, dan \citet{pacchiano2021stochastic} membatasi ekspektasi biaya tiap putaran di bawah suatu ambang.
 
-\citet{wang2024ragbestpractices} membandingkan pilihan komponen pipeline RAG dan membahas keseimbangan kualitas dengan efisiensi. Sementara itu, \citet{liu2024lostmiddle} menguji tanya--jawab multidokumen dan pencarian kunci--nilai, lalu menemukan bahwa posisi informasi relevan dapat memengaruhi kinerja. Kedua penelitian memotivasi pengendalian anggaran konteks dan seleksi dokumen. Keduanya tidak membuktikan bahwa penambahan dokumen atau pemeringkatan ulang selalu menaikkan keberhasilan alur kerja agen.
+Kendala pada kampanye donasi tidak persis cocok dengan kedua garis tersebut. Kapasitas \gls{cs} dan antrean verifikasi pulih setiap periode, tidak habis sekali pakai seperti anggaran pada model \textit{knapsack}. Kendala itu juga bersifat operasional: pelanggaran sesekali masih dapat ditoleransi tetapi harus ditekan, sehingga penalti lunak dengan pengali yang beradaptasi lebih sesuai daripada kendala keras. Dasar pembaruan pengali semacam ini adalah metode Lagrange dalam optimisasi cembung \citep{boyd2004convex}.
 
-\section{Pemeringkatan Ulang dan Pelatihan Model}
-RocketQAv2 mempelajari pelatihan bersama retriever dan re-ranker melalui distilasi listwise, dengan evaluasi retrieval pada MS MARCO dan Natural Questions \citep{ren2021rocketqav2}. Hasil pada pemeringkatan pasase memberi dasar untuk menilai kualitas kandidat konteks, tetapi belum sama dengan keberhasilan eksekusi tindakan agen.
+Dua penerapan industri berada paling dekat dengan penelitian ini. \citet{avadhanula2021stochastic} memodelkan optimisasi anggaran kampanye iklan lintas platform sebagai \textit{bandits with knapsacks} dan mengujinya pada data perusahaan iklan daring. \citet{han2021budget} menyusun alokasi anggaran sebagai sistem \textit{multi-agent} berisi \textit{bandit} kontekstual dan kontinu, lalu menerapkannya pada belanja akuisisi pengemudi di Lyft. Keduanya mengelola anggaran uang. Kendala pada penelitian ini berupa kapasitas layanan manusia dan kejenuhan penerima pesan, dan konteks \textit{bandit}-nya berasal dari \gls{ensemble} peramalan.
+% TODO: [PERLU VERIFIKASI REFERENSI: bandit berkendala jangka panjang/long-term constraints dengan pembaruan dual daring; Lagrangian bandits]
 
-RankRAG secara eksplisit melakukan instruction tuning untuk menyatukan pemeringkatan konteks dan generasi jawaban \citep{yu2024rankrag}. Bagian 4 publikasinya menjelaskan tahap pelatihan, sedangkan Bagian 5 mengevaluasi tugas padat pengetahuan dan ablasi. Dengan demikian, RankRAG merupakan contoh integrasi pelatihan model dan RAG berperingkat ulang. Perbedaan yang relevan bagi tesis ini terletak pada sasaran evaluasi alur kerja dan biaya penerapan lokal, bukan anggapan bahwa RankRAG tidak memakai fine-tuning.
+\section{Sistem \textit{Multi-Agent} untuk Keputusan Operasional}
+Sebuah \gls{mas} terdiri atas agen-agen otonom yang berinteraksi untuk mencapai tujuan yang tidak dapat dicapai satu agen sendirian \citep{wooldridge2009introduction}. Pembagian peran memungkinkan tiap agen diuji dan diganti secara terpisah, sifat yang relevan bagi sistem keputusan yang harus dapat diaudit.
+Survei \citet{dorri2018multi} menempatkan koordinasi antaragen dan alokasi tugas sebagai tantangan terbuka bidang ini, dan \citet{doostmohammadian2025survey} meninjau algoritme terdistribusi untuk alokasi sumber daya pada \gls{mas}, termasuk yang berbasis formulasi dual.
+% TODO: [PERLU VERIFIKASI REFERENSI: pola agen pengawas/arbiter kendala dalam MAS non-LLM]
+Belakangan, istilah agen banyak dilekatkan pada sistem berbasis \gls{llm}. Survei \citet{ji2023survey} mendokumentasikan kecenderungan model pembangkit bahasa menghasilkan keluaran yang tidak didukung masukan, risiko yang sulit diterima ketika keluaran berupa angka kapasitas atau proyeksi kas. Penelitian ini mengambil posisi sebaliknya: agen berkomunikasi dengan vektor numerik dan skema data tetap, sehingga setiap keputusan dapat ditelusuri ke persamaan yang menghasilkannya.
 
-\section{Agen, Retrieval Alat, dan Memori Alur Kerja}
-Toolformer melatih model untuk memilih pemanggilan API dan memanfaatkan hasilnya \citep{schick2023toolformer}. TinyAgent membawa pendekatan agen khusus tugas ke perangkat lokal. Bagian 3.3 menjelaskan pemakaian LoRA pada model 1,1B dan 7B; Bagian 3.4 menggunakan \textit{Tool RAG} untuk memilih deskripsi alat \citep{erdogan2024tinyagent}. Jadi, TinyAgent sudah memadukan adaptasi model kecil dan retrieval untuk agen. Objek retrieval-nya perlu dibedakan dari pasase pengetahuan domain yang menjadi fokus usulan tesis.
+\section{Pemulihan \textit{Checkout} Tertinggal dan Kejenuhan Donatur}
+Prediksi konversi dan pemodelan \textit{uplift} menjadi dasar pemilihan siapa yang perlu dihubungi. \citet{gutierrez2017causal} meninjau pemodelan \textit{uplift} sebagai upaya menaksir dampak kausal suatu perlakuan terhadap perilaku individu. Penelitian ini tidak membangun model \textit{uplift} penuh; agen kedua menaksir peluang pemulihan \gls{checkouttertinggal} untuk tiap kandidat aksi, dan efek tindakan dipelajari melalui umpan balik \textit{bandit}.
 
-Flow memusatkan penelitian pada representasi graf aktivitas, modularisasi, dan penyesuaian alur kerja multi-agen \citep{niu2025flow}. LEGOMem memanfaatkan jejak pelaksanaan terdahulu sebagai memori prosedural yang dialokasikan ke orkestrator serta agen pelaksana. Studi tersebut mencakup konfigurasi tim model kecil dan melaporkan manfaat memori pada OfficeBench \citep{han2026legomem}. Karena itu, penelitian agen dengan model kecil dan retrieval pengalaman tidak boleh dianggap belum ada. Retrieval pengalaman juga berbeda objek serta tujuannya dari retrieval dokumen domain.
+Waktu dan frekuensi pesan terbukti menentukan hasil tindak lanjut. Eksperimen lapangan \citet{li2021double} pada lebih dari 40.500 pelanggan menunjukkan bahwa pengingat keranjang yang dikirim 30 menit sampai satu jam setelah ditinggalkan menurunkan peluang pembelian dibandingkan kelompok kontrol, sedangkan pengingat satu sampai tiga hari kemudian menaikkannya. \citet{sahni2019experimental} melaporkan bahwa \textit{retargeting} membuat 14,6\% lebih banyak pengguna kembali ke situs dalam empat minggu, dengan efek yang melemah seiring waktu. Pada penggalangan dana, \citet{vandiepen2009dynamic} menemukan bahwa surat permintaan dari lembaga yang sama saling menggantikan dalam jangka pendek. Ketiga temuan ini menjadi alasan memasukkan jendela waktu $w$ ke dalam aksi dan batas frekuensi ke dalam kendala.
+% TODO: [PERLU VERIFIKASI REFERENSI: perilaku donasi daring di Indonesia; donor fatigue pada kanal pesan digital] -- angka di atas diambil dari abstrak; cocokkan dengan teks penuh.
 
-Penelusuran tambahan menemukan DocSync, suatu \textit{preprint} yang menggabungkan SLM beradaptasi LoRA, konteks kode, RAG, dan pemeriksaan berulang untuk perbaikan dokumentasi \citep{badrinarayan2026docsync}. Bukti empirisnya dibatasi tugas proksi dengan 32 contoh evaluasi; Bagian VII menyatakan ablasi AST/RAG belum dijalankan ulang pada pipeline akhir, dan Bagian VIII membatasi klaim integrasi alur kerja. Karya ini memperkuat alasan untuk menguji kontribusi komponen serta hasil eksekusi secara terpisah, sekaligus membatasi klaim kebaruan yang hanya didasarkan pada penggabungan LoRA, RAG, dan agen.
+\section{Evaluasi \textit{Offline} Kebijakan dan Peramalan}
+Kebijakan \textit{bandit} sulit dievaluasi dari data historis karena data hanya merekam hasil aksi yang dahulu dipilih. \citet{li2011unbiased} mengusulkan metode \textit{replay} yang tidak bias ketika data log dikumpulkan dengan aksi acak seragam, dan \citet{dudik2011doubly} menggabungkan model imbalan dengan pembobotan kecenderungan dalam penaksir \textit{doubly robust}. Data historis platform donasi tidak berasal dari kebijakan acak, sehingga penelitian ini memakai simulator respons yang dilatih terpisah dan melaporkan keterbatasannya secara terbuka (Subbab \ref{sec:rancangan_pengujian}). Untuk peramalan, \citet{tashman2000out} menegaskan pentingnya pengujian di luar sampel dengan titik asal bergulir, prinsip yang diikuti pada pemisahan data penelitian ini.
 
-\section{Evaluasi yang Relevan dengan Tugas Agen}
-RAGAs memisahkan evaluasi konteks yang diambil, kesetiaan jawaban terhadap konteks, dan kualitas keluaran \citep{es2024ragas}. Dimensi tersebut berguna untuk diagnosis RAG, tetapi skor kualitas teks tidak cukup untuk menentukan bahwa suatu tindakan sudah berhasil dijalankan. Penelitian ini karena itu membedakan evaluasi retrieval dan jawaban dari pemeriksaan hasil alur kerja. Ukuran keberhasilan tugas ditetapkan berdasarkan kondisi akhir yang dapat diperiksa, sedangkan metrik teks digunakan sesuai bentuk jawaban rujukan. Latensi dan penggunaan memori dilaporkan secara terpisah agar peningkatan kualitas dapat dibandingkan dengan biaya komputasinya.
+\section{Perbandingan Penelitian Terdahulu}
+Tabel \ref{tab:tinjauan-pustaka} merangkum karya yang paling dekat dengan komponen arsitektur usulan.
 
-\section{Perbandingan Penelitian Terdekat}
-Tabel \ref{tab:tinjauan-pustaka} merangkum tujuan, komponen, dan batas penerapan temuan dari penelitian terdekat. Perbedaan cakupan menunjukkan pertanyaan yang masih perlu diuji pada rancangan tesis ini; perbedaan tersebut bukan bukti ketiadaan penelitian lain.
-
-\begin{longtable}{p{0.18\linewidth} p{0.20\linewidth} p{0.25\linewidth} p{0.23\linewidth}}
-    \caption{Penelitian Terdekat dan Implikasinya bagi Rancangan Tesis}
+\begin{longtable}{p{0.2\linewidth} p{0.22\linewidth} p{0.22\linewidth} p{0.24\linewidth}}
+    \caption{Perbandingan Penelitian Terdahulu}
     \label{tab:tinjauan-pustaka} \\
     \hline
-    \textbf{Penelitian} & \textbf{Fokus} & \textbf{Komponen yang dilaporkan} & \textbf{Batas dan implikasi} \\
+    \textbf{Peneliti} & \textbf{Fokus} & \textbf{Metode} & \textbf{Perbedaan dengan penelitian ini} \\
     \hline
     \endfirsthead
     \hline
-    \textbf{Penelitian} & \textbf{Fokus} & \textbf{Komponen yang dilaporkan} & \textbf{Batas dan implikasi} \\
+    \textbf{Peneliti} & \textbf{Fokus} & \textbf{Metode} & \textbf{Perbedaan dengan penelitian ini} \\
     \hline
     \endhead
     \hline
-    \multicolumn{4}{r}{\textit{Lanjutan di halaman berikutnya}} \\
+    \multicolumn{4}{r}{Lanjutan di halaman berikutnya...} \\
     \endfoot
     \hline
     \endlastfoot
-    \citet{erdogan2024tinyagent} & Agen lokal dan pemanggilan alat & LoRA, Tool RAG, kuantisasi, perencanaan fungsi & Retrieval alat berbeda dari retrieval pasase pengetahuan domain \\
+    \citet{li2010contextual} & Rekomendasi artikel berita & \gls{linucb} & Tanpa kendala; konteks bukan keluaran peramalan. \\
     \hline
-    \citet{yu2024rankrag} & Tanya--jawab berbasis konteks & Instruction tuning untuk ranking dan generasi & Menjadi bukti integrasi pelatihan dan RAG; tugas evaluasinya berbeda dari eksekusi workflow \\
+    \citet{badanidiyuru2018bandits} & \textit{Bandit} dengan sumber daya terbatas & \textit{Bandits with knapsacks}, algoritme \gls{primaldual} & Anggaran habis pakai; tanpa konteks. \\
     \hline
-    \citet{ovadia2024ftrag} & Injeksi pengetahuan faktual & Perbandingan unsupervised fine-tuning dengan RAG & Hasil tidak langsung berlaku untuk pelatihan perilaku pemanggilan alat \\
+    \citet{agrawal2016linear} & \textit{Bandit} kontekstual linier beranggaran & Perluasan \textit{knapsack} ke konteks linier & Anggaran habis pakai; tanpa komponen peramalan. \\
     \hline
-    \citet{wang2024ragbestpractices} & Konfigurasi pipeline RAG & Perbandingan komponen dan keseimbangan kualitas--efisiensi & Memotivasi pengendalian konteks dan biaya setiap tahap \\
+    \citet{amani2019linear} & \textit{Bandit} linier aman & Kendala keamanan linier tiap putaran & Kendala keras tunggal; bukan kendala operasional majemuk. \\
     \hline
-    \citet{niu2025flow} & Penyesuaian workflow multi-agen & Graf aktivitas dan modularisasi & Fokus pada orkestrasi; berbeda dari ablasi adaptasi model pembangkit \\
+    \citet{pacchiano2021stochastic} & \textit{Bandit} dengan kendala biaya & Batas ekspektasi biaya tiap putaran & Satu kendala; tanpa informasi ketidakpastian prediksi. \\
     \hline
-    \citet{han2026legomem} & Memori prosedural multi-agen & Retrieval jejak tugas; evaluasi tim besar, hibrida, dan kecil & Memori pengalaman berbeda dari korpus dokumen domain \\
+    \citet{makridakis2020m4} & Akurasi metode peramalan & Kompetisi 100.000 deret waktu & Hanya peramalan; tidak ada keputusan aksi. \\
     \hline
-    \citet{badrinarayan2026docsync} & Perbaikan dokumentasi kode & LoRA-SLM, konteks struktural, RAG, pemeriksaan berulang & Preprint; evaluasi proksi kecil dan ablasi retrieval akhir belum lengkap \\
+    \citet{han2021budget} & Alokasi anggaran akuisisi & \gls{mas} berisi \textit{bandit} kontekstual dan kontinu & Kendala anggaran uang; tanpa \gls{ensemble} peramalan dan penalti ketidakpastian. \\
     \hline
-    \citet{es2024ragas} & Penilaian kualitas RAG & Metrik konteks dan generasi & Perlu dilengkapi pemeriksaan keberhasilan tindakan untuk tugas agen \\
+    \citet{avadhanula2021stochastic} & Anggaran iklan lintas platform & \textit{Bandits with knapsacks} & Satu pengambil keputusan; kendala anggaran habis pakai. \\
+    \hline
+    \citet{li2021double} & Pengingat keranjang tertinggal & Eksperimen lapangan & Mengukur efek waktu kirim; tidak mengoptimalkan kebijakan. \\
     \hline
 \end{longtable}
 
-\section{Posisi Penelitian dan Celah yang Diuji}
-Sintesis literatur menghasilkan dua fokus pertanyaan empiris. \textbf{Pertama (G1)}, hasil pada pemanggilan alat, tanya--jawab, dan memori prosedural belum dapat langsung menjawab bagaimana retrieval dokumen domain memengaruhi keberhasilan tugas pada lingkungan lokal yang diusulkan. Diperlukan definisi tugas yang benar-benar menggunakan bukti dokumen dan tindakan, beserta pemeriksaan hasil eksekusinya. Fokus ini merupakan kebutuhan evaluasi pada konteks penelitian, bukan pernyataan bahwa agen SLM dengan retrieval belum pernah dibuat.
-
-\textbf{Kedua (G2)}, pada rancangan tesis ini kontribusi LoRA, retrieval, dan pemeringkatan ulang perlu diisolasi. Perbandingan model dasar dengan pipeline lengkap saja tidak dapat menunjukkan komponen mana yang membantu atau menimbulkan kegagalan. Desain dengan dua kondisi LoRA dan tiga kondisi retrieval memungkinkan pengukuran tambahan manfaat pemeringkatan ulang sebelum maupun setelah adaptasi, sekaligus pengujian interaksinya. Anggaran konteks, model, korpus, data uji, alat, dan perangkat perlu dijaga konsisten pada perbandingan yang bersangkutan.
-
-Kontribusi yang diusulkan adalah bukti empiris dan analisis kesalahan dari perbandingan tersebut, disertai profil latensi serta memori pada perangkat lokal. Pipeline terintegrasi merupakan sarana pengujian, sedangkan penggunaan n8n merupakan pilihan implementasi, bukan kebaruan metode. Kekuatan dan cakupan kontribusi ini masih bergantung pada mutu serta akses dataset helpdesk internal dan pembanding yang ditetapkan sebelum eksperimen utama. Penelusuran literatur perlu diperbarui sesuai rincian tugas dan korpus yang akhirnya tersedia.
+\section{Posisi Penelitian}
+Pustaka di atas menyediakan setiap bahan secara terpisah. Kombinasi peramalan terbukti tangguh tetapi berhenti pada prediksi. \gls{linucb} memilih aksi tetapi tidak mengenal kendala. \textit{Bandit} berkendala mengenal kendala tetapi tidak memanfaatkan peramalan beserta ketidakpastiannya, dan umumnya dianalisis sebagai satu algoritme tunggal, bukan sebagai peran-peran yang terpisah. Penelitian ini menempatkan diri pada irisan ketiganya dengan tiga hal yang diuji. Pertama, \gls{ensemble} heterogen berbobot dinamis yang mengeluarkan prediksi sekaligus ketidakpastian. Kedua, \gls{linucb} yang skornya dikurangi penalti ketidakpastian dan penalti kendala dengan pengali \gls{primaldual}. Ketiga, koordinasi empat agen numerik tanpa \gls{llm} dalam siklus umpan balik harian. Apakah rangkaian ini memang memperbaiki kas bersih dan menekan pelanggaran kendala merupakan pertanyaan empiris yang dijawab melalui studi ablasi pada Bab \ref{METODOLOGI PENELITIAN}.

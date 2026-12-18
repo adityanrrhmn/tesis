@@ -24,15 +24,19 @@ jenis: peta-naskah
 
 > Legenda: 🔴 Belum · 🟡 Draf · 🟢 Selesai · ✅ Disetujui pembimbing
 
-## Proposal - revisi bimbingan 9 Oktober 2026
-`Proposal (LaTeX MKA)/`: I Pendahuluan, II Tinjauan Pustaka, III Dasar Teori, IV Metodologi, V Jadwal Penelitian.
+## Proposal — 5 Bab
 
-- PDF: `Proposal (LaTeX MKA)/LAPORAN_TESIS.pdf` (51 halaman).
-- Word untuk komentar: `Proposal MKA - review.docx`.
-- Bahan bimbingan dan audit: `05 - Bimbingan/Paket Bimbingan 2026-10/`.
-- Status: draf telah direvisi dan diverifikasi secara struktural; belum disetujui pembimbing sebagai proposal final.
-- Rancangan: enam kondisi LoRA x retrieval, keberhasilan eksekusi sebagai endpoint utama, model utama Qwen3-4B-Instruct-2507 dan domain helpdesk internal telah dipilih pengguna; data dan konfigurasi masih memerlukan konfirmasi/pilot.
-- Belum ada hasil eksperimen baru. Jadwal 18 minggu merupakan usulan relatif setelah ruang lingkup disepakati.
+| Bab | Berkas | Status |
+|---|---|---|
+| I Pendahuluan | `Proposal (LaTeX MKA)/Contents/BAB_1.tex` | 🟡 |
+| II Tinjauan Pustaka | `BAB_2.tex` | 🟡 |
+| III Dasar Teori | `BAB_3.tex` | 🟡 |
+| IV Metodologi | `BAB_4.tex` | 🟡 |
+| V Jadwal Penelitian | `BAB_5.tex` | 🟡 |
+| Intisari / Abstract | `Abstrak_ID.tex`, `Abstract_EN.tex` | 🟡 |
+
+> [!info] Rombak total 18 Desember 2026
+> Seluruh isi topik lama (SLM + LoRA + Re-Ranked RAG) dikosongkan; kerangka bab dan format template dipertahankan. Proposal lalu ditulis ulang untuk topik baru (MAS non-LLM + ensemble heterogen + contextual bandit berkendala). Contoh format (tabel, persamaan, algoritma, kode, gambar): `Contents/_CONTOH_FORMAT.tex`. Versi lama tersedia di riwayat git.
 
 ## Alur menulis (drafting → final)
 1. **Riset & kumpulkan literatur** → catatan di `02 - Literatur/Catatan Baca`, konsep di `04 - Catatan Atomik`.
@@ -43,4 +47,4 @@ jenis: peta-naskah
 6. Update status di tabel ini & di [[Dashboard Tesis]].
 
 > [!todo] Keputusan berikutnya
-> Konfirmasi bahasa, data dan izin, penelaah kedua, perangkat/konfigurasi, serta jadwal aktual pada bimbingan. Model dan domain mengikuti keputusan pengguna 9 Oktober 2026. Identitas penulis dan pembimbing telah diisi berdasarkan catatan proyek. Tanggal seminar dan penguji belum ditetapkan.
+> Bimbingan topik baru; konfirmasi data platform; lengkapi referensi bertanda `[PERLU VERIFIKASI REFERENSI]`; tambah gambar arsitektur. BAB I–IV tesis diturunkan dari proposal setelah proposal disetujui.

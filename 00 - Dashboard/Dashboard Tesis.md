@@ -6,27 +6,26 @@ jenis: dashboard
 
 > [!info] Identitas
 > - **Nama / NIM:** Aditya Nurrohman / 25/574386/PPA/07244
-> - **Judul:** Optimasi Akurasi *Local Small Language Model* Menggunakan *Fine-Tuning* LoRA dan *Re-Ranked Retrieval-Augmented Generation* pada *AI Agent Workflow Automation*
+> - **Judul:** Arsitektur *Multi-Agent Constraint-Aware* Berbasis *Ensemble* Prediktif Heterogen dan *Contextual Bandit* untuk Orkestrasi Kampanye Donasi Otonom
 > - **Prodi:** S2 Magister Kecerdasan Artifisial — DIKE, FMIPA UGM
 > - **Pembimbing 1:** Prof. Dr. Azhari, MT.
 > - **Pembimbing 2:** Dr.techn. Guntur Budi Herwanto, S.Kom., M.Cs.
-> - **Tahap:** Penyusunan proposal (disetujui pembimbing untuk lanjut)
+> - **Tahap:** Penyusunan proposal (draf pertama, topik baru belum dibimbingkan)
 > - **Target sidang:** _belum ditentukan_
 
 ## 📌 Status saat ini
 
-> [!info] Revisi bimbingan 9 Oktober 2026
-> - Proposal BAB I-V: **51 halaman PDF**, termasuk bagian awal dan daftar pustaka.
-> - Audit metadata **47 entri**; **33 dipakai** dalam naskah aktif. Audit tidak menjamin seluruh klaim di literatur benar atau telah direplikasi.
-> - Kompilasi, sitasi, referensi silang, dan glosarium diperiksa. Word review diperbarui dari sumber yang sama.
-> - Paket: `05 - Bimbingan/Paket Bimbingan 2026-10/` (PDF, panduan bimbingan, laporan audit).
-> - Belum ada hasil eksperimen baru atau persetujuan final yang dilaporkan.
+> [!info] Draf pertama proposal — 18 Desember 2026
+> - Topik lama dikosongkan; proposal BAB I–V ditulis ulang dari dokumen handoff ([[Handoff Spesifikasi Tesis (2026-12)]]).
+> - Belum dikompilasi (MacTeX belum terpasang) dan belum ada hasil eksperimen.
+> - Bagian yang butuh data/keputusan ditandai `% TODO` di `.tex`.
 
-> [!todo] Keputusan dalam bimbingan
-> - [ ] Pertahankan Qwen3-4B-Instruct-2507 dan helpdesk internal; konfirmasi bahasa, sumber/izin data, dan pemeriksa keberhasilan tugas.
-> - [ ] Konfirmasi penelaah kedua serta kapasitas kurasi dan anotasi.
-> - [ ] Konfirmasi perangkat dan pilot memori, waktu, serta ketelitian statistik untuk model utama yang telah dipilih.
-> - [ ] Tentukan tenggat bootcamp/seminar dan gaya sitasi akhir.
+> [!todo] Langkah berikutnya
+> - [ ] Konsultasikan topik baru dengan pembimbing.
+> - [ ] Konfirmasi akses & izin data platform, rentang waktu, dan prosedur anonimisasi.
+> - [ ] Lengkapi referensi bertanda `[PERLU VERIFIKASI REFERENSI]`.
+> - [ ] Konfirmasi definisi kendala (kapasitas CS, batas antrean, anti-jenuh) dengan tim operasional.
+> - [ ] Pasang MacTeX lalu kompilasi.
 
 ## 🗂️ Navigasi cepat
 

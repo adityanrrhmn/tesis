@@ -31,7 +31,7 @@ jenis: dashboard
 
 | Tanggal | Keputusan | Alasan |
 |---|---|---|
-| | | |
+| 2026-12-18 | Rombak total: isi topik lama dikosongkan, kerangka & format dipertahankan | Keputusan pengguna ganti topik |
 
 ## Daftar tugas (backlog)
 

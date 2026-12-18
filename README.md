@@ -2,9 +2,9 @@
 
 Workspace tesis terpadu: **vault Obsidian** (catatan riset & literatur) + **proyek LaTeX** (naskah final, template prodi MKA UGM) + integrasi **Claude Code** via server MCP gratis.
 
-- **Topik:** Optimasi Akurasi *Local Small Language Model* menggunakan *Fine-Tuning* LoRA dan *Re-Ranked Retrieval-Augmented Generation* pada *AI Agent Workflow Automation*.
+- **Topik:** Arsitektur *Multi-Agent Constraint-Aware* Berbasis *Ensemble* Prediktif Heterogen dan *Contextual Bandit* untuk Orkestrasi Kampanye Donasi Otonom.
 - **Penulis:** Aditya Nurrohman — S2 MKA, DIKE FMIPA UGM.
-- **Naskah final:** LaTeX, 7 bab (lihat `01 - Naskah/`). Draf bimbingan proposal direvisi 9 Oktober 2026 dan terkompilasi. Paket terbaru: `05 - Bimbingan/Paket Bimbingan 2026-10/`. Model utama Qwen3-4B-Instruct-2507 dan domain helpdesk internal dipertahankan sesuai keputusan pengguna; akses data dan konfigurasi eksperimen memerlukan konfirmasi/pilot.
+- **Naskah final:** LaTeX, proposal 5 bab & tesis 7 bab (lihat `01 - Naskah/`). Proposal: draf pertama BAB I–V (18 Desember 2026), belum dikompilasi dan belum dibimbingkan. Tesis: masih kerangka.
 
 ---
 
@@ -29,7 +29,7 @@ cd tesis
 | **Obsidian** | vault catatan | wajib; <https://obsidian.md> |
 | **Node.js** + **Python 3.11+** + **uv** | menjalankan server MCP | untuk integrasi Claude Code |
 | **Zotero 7** | sitasi | aktifkan *local API* |
-| **LaTeX** | kompilasi naskah | **Overleaf** (online, mudah) atau **MiKTeX** (lokal) |
+| **LaTeX** | kompilasi naskah | **Overleaf** (online, mudah) atau **MacTeX/MiKTeX** (lokal) |
 | **Pandoc** | ekspor DOCX | opsional |
 
 ## 🚀 Setup setelah clone

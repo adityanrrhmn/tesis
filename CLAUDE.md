@@ -4,6 +4,8 @@ Workspace tesis yang sekaligus **vault Obsidian** dan **proyek LaTeX**. Tugasmu:
 
 ## Konteks tetap
 
+- **Topik (sejak 18 Desember 2026):** Arsitektur *Multi-Agent Constraint-Aware* Berbasis *Ensemble* Prediktif Heterogen dan *Contextual Bandit* untuk Orkestrasi Kampanye Donasi Otonom. Sistem **multi-agen NON-LLM** (4 agen: peramal, penaksir konversi, LinUCB, pengawas kendala primal-dual); n8n hanya pengatur alur kerja, bukan kebaruan. Jangan memakai topik lama (SLM/LoRA/RAG) dari riwayat git. Spesifikasi: `04 - Catatan Atomik/Handoff Spesifikasi Tesis (2026-12).md`.
+
 - **Institusi:** Universitas Gadjah Mada (UGM), Fakultas MIPA, Departemen Ilmu Komputer & Elektronika (DIKE).
 - **Prodi:** S2 — **Magister Kecerdasan Artifisial (MKA)**. Ketua prodi: Afiahayati, S.Kom., M.Cs., Ph.D.
 - **Bahasa naskah:** **Bahasa Indonesia** baku & akademis. (Diskusi boleh santai; teks naskah harus baku.)
@@ -42,7 +44,7 @@ Konvensi LaTeX template: sitasi `\citep{kunci}`; glosarium/akronim `\gls{kunci}`
 Pengguna berperan sebagai kurator; Claude yang mengerjakan naskah. Sebelum mencari file apa pun, baca **`PETA.md`** di root — peta lokasi semua dokumen (bab .tex, bib, glosarium, catatan, template) + fakta yang sering dibutuhkan. Jangan menjelajah folder bila PETA.md sudah menjawab. Perbarui PETA.md setiap menambah/memindah file penting.
 
 ## Agen & skill khusus proyek (`.claude/`)
-- **Agen** (`.claude/agents/`): `pencari-literatur` (cari + verifikasi paper, anti sitasi karangan) · `auditor-sitasi` (audit \citep ↔ bib ↔ Crossref) · `penulis-bab` (draf .tex) · `penyunting-bahasa` (baku + anti AI-slop) · `penguji-internal` (simulasi dosen penguji, uji defensibility) · `insinyur-eksperimen` (kode LoRA/RAG reprodusibel).
+- **Agen** (`.claude/agents/`): `pencari-literatur` (cari + verifikasi paper, anti sitasi karangan) · `auditor-sitasi` (audit \citep ↔ bib ↔ Crossref) · `penulis-bab` (draf .tex) · `penyunting-bahasa` (baku + anti AI-slop) · `penguji-internal` (simulasi dosen penguji, uji defensibility) · `insinyur-eksperimen` (kode eksperimen reprodusibel).
 - **Skill** (`.claude/skills/`): `menulis-akademik` (WAJIB dibaca sebelum menulis teks naskah) · `grafik-tesis` (gambar PDF+PNG untuk LaTeX & Word) · `kompilasi-naskah` (kompilasi + deteksi sitasi rusak).
 - Alur penulisan yang dianjurkan: pencari-literatur → penulis-bab → penyunting-bahasa → auditor-sitasi → penguji-internal.
 

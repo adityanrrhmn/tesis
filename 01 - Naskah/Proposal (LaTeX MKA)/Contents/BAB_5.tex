@@ -1,30 +1,26 @@
-Jadwal berikut merupakan usulan kerja untuk dibahas pada bootcamp tesis Oktober 2026. Tanggal bootcamp, tenggat bimbingan, dan kalender pelaksanaan rinci belum diberikan. Catatan bimbingan Juni 2026 memuat persetujuan untuk melanjutkan penyusunan proposal; persetujuan tersebut tidak diperlakukan sebagai pengesahan seluruh jadwal atau konfigurasi eksperimen. Domain \textit{helpdesk} internal dan model utama Qwen3-4B-Instruct-2507 telah dipilih peneliti, sedangkan akses data, bahasa tugas, dan sumber daya masih perlu dipastikan.
+% BAB V — JADWAL PENELITIAN
+Jadwal pada Tabel \ref{tab:jadwal_penelitian} disusun dalam bulan relatif. Bulan pertama dihitung sejak proposal disetujui dan akses data diperoleh; pemetaan ke tanggal kalender ditetapkan bersama pembimbing.
+% TODO (keputusan bimbingan): tanggal mulai, tenggat seminar proposal, dan target sidang.
 
-Rencana kalender terdahulu mencakup Mei 2026--Februari 2027: studi literatur pada Mei--Juni, penyusunan proposal pada Juni--Agustus, pengumpulan data pada Agustus--Oktober, adaptasi model pada Oktober--November, pengembangan RAG pada November--Januari, pengujian pada Desember--Januari, analisis pada Januari--Februari, dan penulisan hasil pada Desember--Februari. Rentang tersebut dicatat sebagai riwayat perencanaan, bukan bukti bahwa tahap-tahap yang tanggalnya sudah lewat telah selesai atau bahwa Februari 2027 merupakan tenggat yang disahkan. Untuk pelaksanaan setelah bimbingan, Tabel \ref{tab:jadwal_penelitian} menggunakan minggu relatif; minggu pertama dimulai setelah akses data dan sumber daya untuk rancangan terpilih dikonfirmasi. Pemetaan ke tanggal kalender diperbarui bersama pembimbing berdasarkan keadaan tersebut.
-
-\begin{longtable}{p{0.14\linewidth}p{0.31\linewidth}p{0.42\linewidth}}
-    \caption{Usulan Jadwal Relatif dan Luaran yang Diperiksa}\label{tab:jadwal_penelitian}\\
+\begin{longtable}{p{0.14\linewidth}p{0.38\linewidth}p{0.38\linewidth}}
+    \caption{Jadwal Penelitian}\label{tab:jadwal_penelitian}\\
     \toprule
-    \textbf{Periode} & \textbf{Kegiatan} & \textbf{Luaran/kriteria lanjut} \\
+    \textbf{Periode} & \textbf{Kegiatan} & \textbf{Luaran} \\
     \midrule
     \endfirsthead
     \toprule
-    \textbf{Periode} & \textbf{Kegiatan} & \textbf{Luaran/kriteria lanjut} \\
+    \textbf{Periode} & \textbf{Kegiatan} & \textbf{Luaran} \\
     \midrule
     \endhead
     \bottomrule
     \endfoot
-    Bootcamp Oktober 2026 & Pembahasan proposal dan kesiapan pelaksanaan & Pembahasan rancangan helpdesk/Qwen3 yang dipilih; konfirmasi bahasa, akses data, perangkat, penelaah, dan tenggat aktual. \\
-    Minggu 1--2 & Pemeriksaan data, lisensi, sumber daya, dan aturan tugas & Manifes sumber; inventaris perangkat; definisi kondisi akhir; kriteria inklusi dan eksklusi data. \\
-    Minggu 3--5 & Kurasi serta anotasi; pembangunan alat lokal dan pemeriksa & Pembagian berbasis kelompok; korpus dan label terpisah; jejak rujukan dapat dijalankan; audit label. \\
-    Minggu 6--7 & Integrasi n8n, uji pendahuluan, dan penilaian anggaran & Bukti kelayakan memori/waktu, evaluasi ketelitian ukuran data, dan pemeriksaan isolasi jaringan. \\
-    Minggu 8--10 & Penyetelan terbatas pada validasi dan pembekuan protokol & Konfigurasi retrieval dan LoRA terpilih; data uji terkunci; pemeriksa, kontras utama, dan batas eksekusi dibekukan. \\
-    Minggu 11--13 & Pelatihan ulang dengan seed terencana dan eksperimen utama & Enam kondisi lengkap; log keberhasilan, kegagalan, waktu, dan memori; audit kelengkapan tanpa memilih hasil. \\
-    Minggu 14--15 & Analisis berpasangan dan penelaahan kesalahan & Ukuran efek, interval, koreksi perbandingan, analisis interaksi eksploratif, serta keterbatasan. \\
-    Minggu 16--18 & Penulisan hasil dan revisi bersama pembimbing & Draf tesis dan paket reprodusibilitas yang sesuai hasil aktual; revisi berdasarkan umpan balik. \\
+    Bulan 1 & Akuisisi dan anonimisasi data \gls{crm}; studi literatur lanjutan & Data teranonimisasi, kamus data, izin pemakaian \\
+    Bulan 2 & Rekayasa fitur temporal dan perilaku; analisis deskriptif & Tabel fitur, profil corong dan jam sibuk \\
+    Bulan 2--3 & Pelatihan dan kalibrasi \gls{ensemble} Agen 1 dan Agen 2 & Model anggota, bobot dinamis, laporan galat dan kalibrasi \\
+    Bulan 3--4 & Perancangan \gls{linucb} dan pengawas kendala; pembangunan simulator respons & Layanan keputusan, simulator tervalidasi \\
+    Bulan 4 & Integrasi n8n dengan FastAPI & Alur kerja \texttt{decide} dan \texttt{feedback} berjalan pada lingkungan uji \\
+    Bulan 5 & Evaluasi \textit{offline} dan studi ablasi & Hasil enam konfigurasi pada data uji \\
+    Bulan 5--6 & Analisis, penulisan tesis, dan revisi & Draf tesis lengkap \\
 \end{longtable}
 
-Rentang 18 minggu merupakan estimasi perencanaan, bukan jaminan selesai atau tenggat institusi. Penelusuran literatur, pencatatan keputusan, dan penulisan berlangsung sepanjang kegiatan. Perpindahan ke eksperimen utama mensyaratkan kelayakan data dan komputasi serta protokol yang dibekukan. Jika suatu syarat belum terpenuhi, jadwal diperbarui berdasarkan kondisi sebenarnya; kegiatan yang belum dilakukan tidak ditandai selesai dan tidak diberi hasil perkiraan sebagai pengganti pengukuran.
-
-% TODO (keputusan bimbingan): isi tanggal mulai, tenggat institusi, dan tanggal bootcamp
-% setelah informasi diberikan; jangan mengubah minggu relatif menjadi tanggal rekaan.
+Rentang enam bulan merupakan perkiraan perencanaan. Perpindahan ke evaluasi utama mensyaratkan data, simulator, dan protokol pengujian telah dibekukan.

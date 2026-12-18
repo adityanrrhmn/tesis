@@ -30,4 +30,4 @@ fig.savefig(r"03 - Eksperimen/results/figures/nama_gambar.png", dpi=300, bbox_in
 
 - Data grafik HARUS dari hasil nyata (`results/`) atau sumber bersitasi. DILARANG mengarang angka untuk mengisi grafik.
 - Placeholder terpaksa? Tulis watermark "DATA DUMMY" besar di gambar + `% TODO:` di .tex.
-- Simpan pasangan (skrip, data, gambar) dengan nama sama agar mudah dilacak: `fig_akurasi_lora.py` → `fig_akurasi_lora.pdf/png`.
+- Simpan pasangan (skrip, data, gambar) dengan nama sama agar mudah dilacak: `fig_akurasi_model.py` → `fig_akurasi_model.pdf/png`.

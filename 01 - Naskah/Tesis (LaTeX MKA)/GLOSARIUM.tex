@@ -1,22 +1,52 @@
+% GLOSARIUM.tex — definisi istilah (\gls{kunci}) dan singkatan.
+
 % === ISTILAH ===
 
-\newglossaryentry{lowresource}{
-    name={\textit{Low-resource}},
-    description={Merujuk pada bahasa atau domain yang memiliki sedikit data pelatihan yang tersedia}
+\newglossaryentry{ensemble}{
+    name={\textit{ensemble}},
+    description={Gabungan beberapa model prediktif yang keluarannya dikombinasikan menjadi satu prediksi}
 }
-
-\newglossaryentry{highresource}{
-    name={\textit{High-resource}},
-    description={Merujuk pada bahasa atau domain dengan ketersediaan data pelatihan yang melimpah}
+\newglossaryentry{contextualbandit}{
+    name={\textit{contextual bandit}},
+    description={Kerangka pengambilan keputusan berurutan yang memilih satu aksi berdasarkan vektor konteks dan hanya mengamati imbalan dari aksi yang dipilih}
+}
+\newglossaryentry{conceptdrift}{
+    name={\textit{concept drift}},
+    description={Perubahan hubungan statistik antara masukan dan keluaran data seiring waktu sehingga model yang dilatih pada data lama kehilangan ketepatan}
+}
+\newglossaryentry{donorfatigue}{
+    name={\textit{donor fatigue}},
+    description={Penurunan respons donatur akibat permintaan atau pesan donasi yang terlalu sering}
+}
+\newglossaryentry{primaldual}{
+    name={\textit{primal-dual}},
+    description={Skema optimisasi berkendala yang memperbarui variabel keputusan dan pengali Lagrange secara bergantian}
+}
+\newglossaryentry{regret}{
+    name={\textit{regret}},
+    description={Selisih kumulatif antara imbalan kebijakan terbaik dan imbalan kebijakan yang dijalankan}
+}
+\newglossaryentry{checkouttertinggal}{
+    name={\textit{checkout} tertinggal},
+    description={Transaksi donasi yang telah dibuat donatur tetapi belum diselesaikan pembayarannya}
+}
+\newglossaryentry{temporalsplit}{
+    name={\textit{temporal split}},
+    description={Pemisahan data latih dan data uji berdasarkan urutan waktu sehingga data uji selalu lebih baru daripada data latih}
 }
 
 % === SINGKATAN ===
 
-\newacronym{nmt}{NMT}{\textit{Neural Machine Translation}}
-\newacronym{ann}{ANN}{\textit{Artificial Neural Network}}
-\newacronym{nlp}{NLP}{\textit{Natural Language Processing}}
-
-
-
-
-
+\newacronym{ai}{AI}{\textit{Artificial Intelligence}}
+\newacronym{mas}{MAS}{\textit{Multi-Agent System}}
+\newacronym{llm}{LLM}{\textit{Large Language Model}}
+\newacronym{crm}{CRM}{\textit{Customer Relationship Management}}
+\newacronym{cs}{CS}{\textit{Customer Service}}
+\newacronym{ucb}{UCB}{\textit{Upper Confidence Bound}}
+\newacronym{linucb}{LinUCB}{\textit{Linear Upper Confidence Bound}}
+\newacronym{cvr}{CVR}{\textit{Constraint Violation Rate}}
+\newacronym{api}{API}{\textit{Application Programming Interface}}
+\newacronym{json}{JSON}{\textit{JavaScript Object Notation}}
+\newacronym{gbdt}{GBDT}{\textit{Gradient Boosting Decision Tree}}
+\newacronym{sarimax}{SARIMAX}{\textit{Seasonal Autoregressive Integrated Moving Average with Exogenous Regressors}}
+\newacronym{mae}{MAE}{\textit{Mean Absolute Error}}

@@ -82,9 +82,6 @@ mlruns/
 _docx_src.tex
 
 # Bukti akhir dibagikan; cache render/profil aplikasi tetap lokal.
-05 - Bimbingan/Paket Bimbingan 2026-10/.qa-audit/
-05 - Bimbingan/Paket Bimbingan 2026-10/verifikasi/
-05 - Bimbingan/Paket Bimbingan 2026-10/perbarui_bibliografi.py
 # Salinan sebelum revisi sudah terwakili dalam riwayat Git.
 07 - Arsip/sebelum-bimbingan-2026-10-08/
 

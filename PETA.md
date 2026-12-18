@@ -19,30 +19,28 @@
 | Gambar naskah | `Figures/` per proyek naskah (PDF vektor; sumber skrip di `03 - Eksperimen/src/figures/`) |
 | Aturan format UGM (margin, penomoran, dll) | `99 - Template/Template Resmi UGM MIPA/Acuan Format UGM MIPA.md` |
 | Cara kompilasi | `01 - Naskah/CARA KOMPILASI LaTeX (MKA).md` + skill `kompilasi-naskah` |
+| Contoh format LaTeX (tabel, persamaan, algoritma, kode, gambar) | `Contents/_CONTOH_FORMAT.tex` per proyek naskah — TIDAK di-\input |
 | Status per bab (apa yang belum selesai) | `01 - Naskah/Peta Naskah & Status.md` |
 | Progress & timeline keseluruhan | `00 - Dashboard/Progress dan Timeline.md` · `00 - Dashboard/Dashboard Tesis.md` |
 | Daftar paper + tautan unduh PDF | `02 - Literatur/Daftar Referensi & PDF.md` |
-| Hasil audit sitasi proposal | `02 - Literatur/Audit Sitasi (Proposal).md` |
 | Peta topik literatur (MOC) | `02 - Literatur/Peta Literatur (MOC).md` |
 | Catatan baca per paper (1 paper = 1 file) | `02 - Literatur/Catatan Baca/` — template: `99 - Template/Template - Catatan Baca.md` |
 | PDF paper (gitignored) | `02 - Literatur/PDF/` — MCP arxiv menyimpan ke sini |
 | Kode / notebook / hasil eksperimen | `03 - Eksperimen/src` · `notebooks` · `results` (`data/`, `models/`, `logs/` gitignored) |
 | Catatan konsep (Zettelkasten) | `04 - Catatan Atomik/` |
+| **Spesifikasi topik (notasi, 4 agen, kebaruan, kontrak JSON, B1–B4)** | `04 - Catatan Atomik/Handoff Spesifikasi Tesis (2026-12).md` |
 | Notula bimbingan | `05 - Bimbingan/` — template: `99 - Template/Template - Bimbingan.md` |
-| PPT proposal (disetujui pembimbing) | `05 - Bimbingan/Presentasi/Tesis_SLM_LoRA_RAG.pptx` + `Analisis PPT Proposal.md` |
-| Review DOCX proposal | `01 - Naskah/Proposal MKA - review.docx` |
-| Draf lama 5-bab (arsip — JANGAN edit) | `07 - Arsip/draf-markdown-generik-5bab/` |
 | Konfigurasi MCP | `.mcp.json` (kunci, gitignored) · `.mcp.json.example` (template) · `SETUP MCP.md` (panduan) |
 | Agen & skill Claude | `.claude/agents/` (6 agen) · `.claude/skills/` (3 skill) — ringkasan di CLAUDE.md |
 
 ## Fakta yang sering dibutuhkan (jangan cari ulang)
 
-- **Topik:** Optimasi Akurasi *Local Small Language Model* — *Fine-Tuning* LoRA + *Re-Ranked RAG* — *AI Agent Workflow Automation*. Penulis: Aditya Nurrohman, S2 MKA DIKE FMIPA UGM.
-- **Proposal = 5 bab** (I Pendahuluan · II Tinjauan Pustaka · III Dasar Teori · IV Metodologi · V Jadwal) — status: **draf lengkap, BELUM disetujui/diseminarkan**. Yang disetujui pembimbing = topik penelitian, untuk lanjut ke penyusunan proposal (notula `05 - Bimbingan/2026-06 Bimbingan - Persetujuan Lanjut Proposal.md`). Target berikutnya: seminar proposal.
-- **Tesis = 7 bab** (I Pendahuluan · II Tinjauan Pustaka · III Dasar Teori · IV Metodologi · V Implementasi Sistem · VI Hasil & Pembahasan · VII Penutup) — fokus kerja saat ini.
-- **Sitasi:** natbib `\citep`/`\citet`; PDF memakai `apalike` bawaan template dan belum diklaim memenuhi APA-7 penuh. Word review memakai CSL APA-7. Kunci HARUS sudah ada di `referensi.bib` proyek ybs; verifikasi eksistensi paper sebelum menambah entri (agen `auditor-sitasi` / `pencari-literatur`).
-- **Keputusan model/domain (dikonfirmasi pengguna 9 Oktober 2026):** model utama **Qwen3-4B-Instruct-2507**, domain **helpdesk internal**. Phi-4-mini dan Llama-3.2-3B dipertahankan sebagai rencana pembanding dengan syarat anggaran. Akses data, bahasa, perangkat dan konfigurasi akhir masih memerlukan konfirmasi/pilot; jangan menganggap semua PDF referensi tersedia pada mesin lokal.
-- **Paket bimbingan terbaru:** `05 - Bimbingan/Paket Bimbingan 2026-10/`, versi 9 Oktober 2026. Word baca utama: `00 - Naskah Final (DOCX)/Proposal.docx`; salinan bertanggal tersedia dalam paket. Audit lama 8 Oktober merupakan rekam sebelum integrasi GitHub.
+- **Topik (sejak 18 Desember 2026):** Arsitektur *Multi-Agent Constraint-Aware* Berbasis *Ensemble* Prediktif Heterogen dan *Contextual Bandit* untuk Orkestrasi Kampanye Donasi Otonom. Arsitektur **non-LLM**: Agen 1 peramal (LightGBM + Prophet/SARIMAX, bobot dinamis, σ), Agen 2 penaksir konversi (CatBoost + XGBoost terkalibrasi), Agen 3 LinUCB, Agen 4 pengawas kendala primal-dual (kapasitas CS, antrean verifikasi, anti-jenuh). n8n = pengatur alur kerja saja. Topik lama (SLM/LoRA/RAG) hanya di riwayat git. Penulis: Aditya Nurrohman, S2 MKA DIKE FMIPA UGM.
+- **Spesifikasi & notasi resmi:** `04 - Catatan Atomik/Handoff Spesifikasi Tesis (2026-12).md` — notasi matematis, 4 agen, klaim kebaruan, kontrak JSON, konfigurasi B1–B4 HARUS konsisten dengan dokumen ini. Tambahan di luar handoff (disetujui 18 Des 2026): **B3b** = ensemble dinamis + LinUCB tanpa Agen 4.
+- **Proposal = 5 bab** — status: draf pertama BAB I–V + intisari (18 Des 2026); belum dikompilasi, belum dibimbingkan; banyak `% TODO` data/keputusan.
+- **Tesis = 7 bab** — status: kerangka kosong (judul & glosarium sudah diisi); BAB I–IV diturunkan dari proposal setelah disetujui.
+- **Sitasi:** natbib `\citep`/`\citet`; PDF memakai `apalike` bawaan template dan belum diklaim memenuhi APA-7 penuh. Word review memakai CSL APA-7 (`01 - Naskah/tools/apa.csl`). Kunci HARUS sudah ada di `referensi.bib` proyek ybs ; verifikasi eksistensi paper sebelum menambah entri.
+- **Toolchain lokal (macOS):** Pandoc & Zotero terpasang; MacTeX belum (perlu `brew install --cask mactex-no-gui` dengan password admin).
 - **Objek per bab:** Tabel (1.1), Gambar (1.1), Persamaan (1.1); algoritma `algorithm`+`algorithmic`; kode `lstlisting`.
 
 ## Anti-pola (pemborosan konteks — hindari)

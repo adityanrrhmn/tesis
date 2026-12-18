@@ -13,13 +13,13 @@ jenis: moc
 4. Tambahkan entri BibTeX ke `references.bib` (atau impor dari Zotero).
 5. Daftarkan di peta ini, di bawah tema yang sesuai.
 
-## Tema A — _judul tema_
+## Tema A — Peramalan *ensemble* heterogen & bobot dinamis
 - [ ] [[ ]]
 
-## Tema B — _judul tema_
+## Tema B — *Contextual bandit*, LinUCB, *bandit* berkendala / *primal-dual*
 - [ ] [[ ]]
 
-## Tema C — _judul tema_
+## Tema C — MAS non-LLM, pemulihan *checkout* tertinggal, *donor fatigue*, evaluasi *offline*
 - [ ] [[ ]]
 
 ## Semua catatan baca

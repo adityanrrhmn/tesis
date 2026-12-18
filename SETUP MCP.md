@@ -37,7 +37,7 @@ Server `zotero` memakai paket **`zotero-mcp-server`** (oleh 54yyyu — punya pen
 Tidak perlu kredensial. Akan aktif otomatis setelah Claude Code restart. arXiv menyimpan PDF ke `02 - Literatur/PDF`.
 
 ## 7. Hugging Face — SELESAI ✅
-Server MCP resmi HF (remote `https://huggingface.co/mcp`): cari model, dataset, paper, dan dokumentasi Hub — inti untuk topik SLM lokal + LoRA. Autentikasi via token **read** (gratis) di `.mcp.json`. Kelola token: <https://huggingface.co/settings/tokens>.
+Server MCP resmi HF (remote `https://huggingface.co/mcp`): cari model, dataset, paper, dan dokumentasi Hub. Autentikasi via token **read** (gratis) di `.mcp.json`. Kelola token: <https://huggingface.co/settings/tokens>.
 
 ## 8. Context7 — SELESAI ✅
 Dokumentasi API library terkini (transformers, peft, trl, dsb.) agar kode eksperimen tidak memakai API usang. Remote `https://mcp.context7.com/mcp`; API key gratis dari <https://context7.com/dashboard>, tersimpan di `.mcp.json`.

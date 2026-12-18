@@ -7,4 +7,4 @@ License declared in the file: Creative Commons Attribution-ShareAlike 3.0
 License URL: https://creativecommons.org/licenses/by-sa/3.0/
 Authors named in the file include Brenton M. Wiernik and Andrew Dunning.
 The file is distributed unchanged, with its embedded attribution and license notice.
-Used by export_review.py for the Word review copy.
+Used by Pandoc (--csl) for the Word review copy.

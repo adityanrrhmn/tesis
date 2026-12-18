@@ -4,17 +4,18 @@ jenis: panduan
 ---
 # ⚙️ Cara Kompilasi Template LaTeX MKA
 
-> Pemeriksaan 8 Oktober 2026: MiKTeX, BibTeX, makeindex, Pandoc, dan Python tersedia. Proposal berhasil dikompilasi lokal. Panduan instalasi di bawah dipertahankan untuk mesin lain.
+> Dua jalur: **Overleaf** (online) atau **lokal** (MacTeX di macOS / MiKTeX di Windows). Prosedur lengkap + audit log sitasi: skill `kompilasi-naskah`.
 
-## Build proposal yang sudah diperiksa
-Dari root workspace jalankan:
-```powershell
-python '01 - Naskah/tools/build_proposal.py'
-python '01 - Naskah/tools/export_review.py'
+## Build lokal (macOS, MacTeX)
+Pasang sekali: `brew install --cask mactex-no-gui` (butuh password admin). Lalu dari folder proyek naskah:
+```bash
+latexmk -pdf LAPORAN_TESIS.tex
 ```
-Skrip pertama memperbarui PDF, bibliografi, glosarium, dan audit struktur. Skrip kedua mengekspor Word; perlu Python `python-docx`, `PyMuPDF`, Pandoc, dan `01 - Naskah/tools/apa.csl`. Gambar/algoritma Word dirender dari PDF yang telah dibangun. PDF adalah acuan tata halaman; Word adalah salinan komentar.
-
-Log build berada di `05 - Bimbingan/Paket Bimbingan 2026-10/verifikasi/`. Gaya PDF adalah `apalike` yang dipanggil kelas bawaan; jangan menyebutnya telah memenuhi APA-7 secara penuh. Word menggunakan CSL APA edisi ke-7; data penulis yang diringkas tetap perlu perhatian pada format akhir.
+Ekspor Word untuk review (Pandoc + CSL APA-7 di `01 - Naskah/tools/apa.csl`):
+```bash
+pandoc LAPORAN_TESIS.tex --citeproc --bibliography=referensi.bib --csl="../tools/apa.csl" -o Review.docx
+```
+PDF adalah acuan tata halaman; Word hanya salinan komentar. Gaya PDF memakai `apalike` bawaan kelas — jangan klaim APA-7 penuh.
 
 
 ## Berkas inti tiap proyek

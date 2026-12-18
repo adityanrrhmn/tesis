@@ -6,6 +6,9 @@ pembimbing: "Prof. Dr. Azhari, MT. / Dr.techn. Guntur Budi Herwanto"
 ---
 # Bimbingan — Persetujuan Lanjut ke Proposal (Juni 2026)
 
+> [!warning] Arsip topik lama
+> Topik di notula ini diganti pada 18 Desember 2026. Presentasi & paket bimbingan terkait dihapus dari vault; versi lama ada di riwayat git.
+
 > [!todo] Lengkapi tanggal pasti pertemuan.
 
 ## Hasil

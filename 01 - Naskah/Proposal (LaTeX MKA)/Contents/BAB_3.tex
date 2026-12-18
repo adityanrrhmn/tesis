@@ -1,105 +1,56 @@
-Bab ini menjelaskan landasan teori model bahasa, \gls{slm}, adaptasi menggunakan \gls{lora}, \gls{rag}, \gls{reranking}, serta agen yang mengeksekusi alur kerja melalui perangkat eksternal. Hubungan antarkomponen digunakan untuk mendasari rancangan eksperimen pada Bab IV. Pernyataan tentang manfaat metode merujuk pada penelitian terdahulu; besarnya manfaat pada sistem yang diusulkan masih harus diuji.
-
-\section{Model Bahasa dan Arsitektur \textit{Transformer}}
-Model bahasa autoregresif memodelkan probabilitas urutan token $y=(y_1,\ldots,y_T)$ dengan mengondisikan setiap token pada token sebelumnya dan masukan $x$, sebagaimana Persamaan \ref{eq:autoregressive}. Prediksi token yang mungkin muncul tidak dengan sendirinya menjamin kebenaran faktual ataupun keberhasilan tindakan yang dinyatakan dalam teks \citep{minaee2024llmsurvey}.
+% BAB III — DASAR TEORI
+\section{Peramalan Deret Waktu}
+Deret waktu donasi harian memuat tren, pola musiman berulang (harian dan mingguan), serta lonjakan pada hari khusus. Keluarga model \gls{sarimax} menangkap ketergantungan terhadap nilai lampau dan galat lampau, komponen musiman, serta pengaruh variabel eksogen seperti penanda hari libur \citep{hyndman2021forecasting}. Prophet menguraikan deret menjadi komponen aditif
 \begin{equation}
-    p_{\theta}(y\mid x)=\prod_{t=1}^{T}p_{\theta}(y_t\mid x,y_{<t})
-    \label{eq:autoregressive}
+    y(t) = g(t) + s(t) + h(t) + \varepsilon_t,
+    \label{eq:prophet}
 \end{equation}
-Di sini, $\theta$ menyatakan parameter model dan $y_{<t}$ adalah token keluaran sebelum posisi $t$. Pada penggunaan agen, $x$ dapat memuat instruksi pengguna, definisi perangkat, konteks dokumen, dan riwayat pengamatan.
+dengan $g(t)$ tren, $s(t)$ musiman, $h(t)$ efek hari libur, dan $\varepsilon_t$ galat \citep{taylor2018forecasting}. Kedua model bekerja pada tingkat agregat dan tidak dirancang untuk menyerap banyak fitur perilaku donatur.
 
-Arsitektur \textit{transformer} menggunakan mekanisme \textit{attention} untuk menggabungkan informasi antarposisi dalam urutan \citep{vaswani2017attention}. Bentuk \textit{scaled dot-product attention} ditunjukkan pada Persamaan \ref{eq:attention}.
+\section{\textit{Gradient Boosting Decision Tree}}
+\gls{gbdt} membangun prediktor secara bertahap. Pada iterasi ke-$k$, sebuah pohon keputusan $f_k$ dilatih untuk memperbaiki galat model sebelumnya sehingga
 \begin{equation}
-    \operatorname{Attention}(Q,K,V)
-    =\operatorname{softmax}\left(\frac{QK^{\top}}{\sqrt{d_k}}+M\right)V
-    \label{eq:attention}
+    \hat{y}^{(k)} = \hat{y}^{(k-1)} + \nu f_k(\mathbf{z}),
+    \label{eq:gbdt}
 \end{equation}
-Matriks $Q$, $K$, dan $V$ berturut-turut merupakan proyeksi \textit{query}, \textit{key}, dan \textit{value}; $d_k$ adalah dimensi \textit{key}. Pada \textit{self-attention}, ketiganya berasal dari representasi urutan yang sama. $M$ merupakan matriks \textit{mask}; pada \textit{decoder} autoregresif, elemen yang menghubungkan suatu posisi ke token masa depan diisi $-\infty$, sedangkan posisi yang boleh diakses diisi nol. Dengan demikian, token keluaran tidak mengakses token berikutnya saat diprediksi. Operasi \textit{softmax} diterapkan per baris. \textit{Multi-head attention} menjalankan beberapa proyeksi ini secara paralel, lalu menggabungkan hasilnya \citep{vaswani2017attention}.
+dengan $\mathbf{z}$ vektor fitur dan $\nu$ laju pembelajaran. XGBoost menambahkan regularisasi pada fungsi objektif dan penanganan data jarang \citep{chen2016xgboost}. LightGBM memangkas biaya pelatihan dengan mengambil sampel berdasarkan besar gradien dan menggabungkan fitur yang saling eksklusif \citep{ke2017lightgbm}. CatBoost memakai \textit{ordered boosting} dan statistik target terurut untuk fitur kategorikal \citep{prokhorenkova2018catboost}. Keluaran pengklasifikasi \textit{boosting} tidak otomatis berupa peluang yang terkalibrasi; pemetaan pascapelatihan seperti \textit{Platt scaling} atau regresi isotonik diperlukan agar skor dapat dibaca sebagai peluang \citep{niculescu2005predicting}.
 
-\section{Small Language Model}
-Istilah \gls{slm} merujuk pada model bahasa yang relatif kecil dibandingkan model berskala besar, tetapi belum memiliki satu batas jumlah parameter yang disepakati untuk semua penggunaan \citep{wang2025slmsurvey}. Jumlah parameter merupakan salah satu indikator kebutuhan sumber daya, bukan ukuran tunggal kemampuan atau latensi. Arsitektur, panjang konteks, presisi numerik, ukuran \textit{batch}, dan perangkat keras turut memengaruhi penerapannya.
-
-Contoh model yang relevan ialah TinyLlama dengan 1,1 miliar parameter \citep{zhang2024tinyllama} dan Phi-3-mini dengan 3,8 miliar parameter \citep{abdin2024phi3}. Keluarga Qwen2.5 juga menyediakan beberapa ukuran model terbuka sehingga memungkinkan pemilihan ukuran yang sesuai dengan sumber daya penelitian \citep{qwen2024qwen25}. Ukuran-ukuran ini berasal dari laporan model, bukan hasil pengukuran penelitian ini. Model utama penelitian ditetapkan sebagai Qwen3-4B-Instruct-2507 dari keluarga Qwen3 \citep{qwen2025qwen3}; kelayakan konfigurasi perangkat keras dan evaluasi validasinya diperiksa sesuai metodologi.
-
-Model berukuran kecil berpotensi menekan kebutuhan memori dan memungkinkan pemrosesan lokal. Namun, peningkatan efisiensi maupun keterbatasan kemampuan harus dinilai pada tugas yang sama; model kecil yang diadaptasi untuk tugas tertentu dapat memiliki perilaku berbeda dari model kecil tanpa adaptasi \citep{wang2025slmsurvey,erdogan2024tinyagent}. Penerapan lokal memberi kendali terhadap lokasi pemrosesan, sedangkan perlindungan data tetap bergantung pada konfigurasi layanan, pencatatan, dan perangkat yang dipanggil.
-
-\section{Parameter-Efficient Fine-Tuning dan LoRA}
-\gls{peft} merupakan keluarga metode adaptasi yang hanya memperbarui sebagian kecil parameter, sementara sebagian besar bobot pralatih tetap dibekukan \citep{ding2023delta}. \gls{lora} memparameterkan perubahan suatu matriks bobot melalui dua matriks berperingkat rendah \citep{hu2022lora}. Untuk $W_0\in\mathbb{R}^{d\times k}$, $A\in\mathbb{R}^{r\times k}$, dan $B\in\mathbb{R}^{d\times r}$, bentuk yang memasukkan faktor penskalaan adalah:
+\section{Kombinasi Peramalan dan Bobot Dinamis}
+Misalkan $M$ adalah himpunan model anggota dan $\hat{y}_{m,t}$ prediksi model $m$ pada periode $t$. Kombinasi linier berbentuk $\hat{y}_t = \sum_{m \in M} \alpha_{m,t}\,\hat{y}_{m,t}$ dengan $\alpha_{m,t} \ge 0$ dan $\sum_m \alpha_{m,t} = 1$ \citep{wang2023forecast}. Pada peramal berbobot eksponensial, bobot tiap anggota menurun secara eksponensial terhadap kerugian yang telah dideritanya \citep{cesabianchi2006prediction}. Penelitian ini memakai bentuk \textit{softmax} atas galat terbaru:
 \begin{equation}
-    h=W_0x+\Delta Wx
-      =W_0x+\frac{\alpha}{r}BAx,
-    \qquad r\ll\min(d,k).
-    \label{eq:lora}
+    \alpha_{m,t} = \frac{\exp\left(-e_{m,t-1}/\tau\right)}{\sum_{j \in M_k} \exp\left(-e_{j,t-1}/\tau\right)}, \qquad k \in \{1,2\},
+    \label{eq:bobot_dinamis}
 \end{equation}
-$r$ menyatakan peringkat adaptasi dan $\alpha$ faktor penskalaan. Pada matriks tersebut, jumlah parameter adaptasi adalah $r(d+k)$, dibandingkan $dk$ parameter jika seluruh $W_0$ dilatih. Perbandingan ini hanya berlaku pada matriks sasaran; jumlah parameter terlatih seluruh model juga dipengaruhi jumlah dan jenis modul yang diberi LoRA. Peringkat lebih tinggi memberi kapasitas adaptasi lebih besar sekaligus menambah parameter yang harus dilatih; pengaruhnya terhadap kinerja perlu diuji, bukan diasumsikan selalu meningkat \citep{hu2022lora,mao2024lorasurvey}.
+dengan $e_{m,t-1}$ galat model $m$ pada jendela evaluasi terakhir dan $\tau > 0$ parameter temperatur. Nilai $\tau$ yang besar mendekatkan bobot ke rata-rata sederhana, sedangkan $\tau$ yang kecil memusatkan bobot pada model dengan galat terendah. Sifat ini memberi mekanisme adaptasi ketika terjadi \gls{conceptdrift} \citep{gama2014survey}: model yang mendadak keliru kehilangan bobot pada periode berikutnya.
 
-Dalam penyetelan instruksi, data berupa pasangan masukan dan respons rujukan. Untuk tugas agen, respons dapat berisi nama perangkat beserta argumen terstruktur. Objektif pelatihan memaksimalkan kemungkinan token respons rujukan berdasarkan masukan, dengan pembaruan dibatasi pada parameter adaptasi. Mutu respons rujukan dan kesesuaian data dengan tugas agen menjadi bagian penting dari rancangan data \citep{wang2023selfinstruct,erdogan2024tinyagent}.
+Ketidaksepakatan antaranggota dipakai sebagai ukuran ketidakpastian, sejalan dengan pemakaian sebaran prediksi pada \textit{deep ensembles} \citep{lakshminarayanan2017simple}. Ukuran ini merupakan pendekatan heuristis. Ia menangkap ketidakpastian akibat perbedaan model, tidak menangkap derau bawaan data, dan dengan hanya dua atau tiga anggota nilainya kasar.
 
-Pada penerapan yang mendukung \textit{merging}, pembaruan LoRA dapat digabungkan menjadi $W'=W_0+\frac{\alpha}{r}BA$ sebelum inferensi. Dalam kondisi ini tidak diperlukan cabang perkalian matriks LoRA tambahan pada tiap pemanggilan model \citep{hu2022lora}. Pernyataan tersebut tidak berarti setiap implementasi LoRA mempunyai latensi identik: adaptor yang tidak digabungkan, perpindahan adaptor, presisi numerik, dan mesin inferensi tetap harus dicatat dan diukur. QLoRA menggunakan bobot dasar yang dibekukan dalam representasi 4-bit, dengan perhitungan untuk melatih adaptor berpresisi lebih tinggi, sehingga terutama ditujukan untuk mengurangi kebutuhan memori pelatihan \citep{dettmers2023qlora}. Penghematan memori itu tidak boleh langsung ditafsirkan sebagai percepatan inferensi.
-
-\section{Retrieval-Augmented Generation}
-\gls{rag} menggabungkan model generatif dengan sumber informasi eksternal yang diambil sesuai masukan \citep{lewis2020rag}. Pada bentuk \textit{retrieve-then-generate}, dokumen dipecah menjadi unit yang dapat diindeks, kandidat diambil berdasarkan kueri, dan konteks terpilih disertakan saat model menghasilkan respons \citep{gao2023ragsurvey}. Prosedur ini memungkinkan pembaruan isi indeks tanpa melatih ulang parameter model.
-
-Untuk \textit{dense retrieval}, kueri $q$ dan potongan dokumen $d$ dipetakan menjadi vektor. Salah satu ukuran kemiripan yang dapat digunakan ialah \textit{cosine similarity}, seperti pada Persamaan \ref{eq:cosine}, untuk vektor tidak nol.
+\section{\textit{Contextual Bandit} dan LinUCB}
+Pada setiap putaran $t$, pengambil keputusan mengamati konteks $x_{t,a} \in \mathbb{R}^d$ untuk tiap aksi $a$ dalam himpunan $\mathcal{A}_t$, memilih satu aksi, lalu menerima imbalan $r_t$ hanya untuk aksi tersebut \citep{slivkins2019introduction}. \gls{linucb} mengasumsikan $\mathbb{E}[r_t \mid x_{t,a}] = x_{t,a}^\top \theta^*$ untuk suatu parameter $\theta^*$ yang tidak diketahui \citep{li2010contextual}. Parameter ditaksir dengan regresi \textit{ridge}:
 \begin{equation}
-    s_{\mathrm{ret}}(q,d)=
-    \frac{e_q(q)^{\top}e_d(d)}{\lVert e_q(q)\rVert_2\lVert e_d(d)\rVert_2}
-    \label{eq:cosine}
+    A_t = \lambda I_d + \sum_{s<t} x_{s,a_s} x_{s,a_s}^\top, \qquad v_t = \sum_{s<t} r_s\, x_{s,a_s}, \qquad \hat{\theta}_t = A_t^{-1} v_t,
+    \label{eq:ridge}
 \end{equation}
-$e_q$ dan $e_d$ menyatakan fungsi penyandi kueri dan dokumen. Pilihan ukuran kemiripan harus mengikuti model penyandi dan konfigurasi indeks; tidak semua \textit{retriever} menggunakan kosinus. Granularitas dokumen dan pemisahan potongan turut memengaruhi informasi yang dapat ditemukan \citep{chen2024densex}.
-
-Konteks yang ditemukan dapat memperkuat keterlacakan jawaban terhadap dokumen, tetapi \gls{rag} tidak menjamin respons bebas halusinasi. Kegagalan dapat timbul ketika bukti tidak ditemukan, dokumen tidak relevan atau keliru, atau model gagal menggunakan bukti yang tersedia. Pengujian RGB menunjukkan masalah ketahanan terhadap informasi salah dan penolakan ketika bukti tidak memadai pada model-model yang diuji \citep{chen2024ragbench}. Oleh karena itu, kualitas \textit{retrieval}, dukungan bukti untuk jawaban, dan keberhasilan tindakan agen perlu dinilai sebagai aspek yang berbeda.
-
-\section{Re-ranking}
-\gls{reranking} memberikan penilaian lanjutan terhadap himpunan kandidat dari \textit{retrieval} tahap pertama. Jika $C_k(q)$ merupakan $k$ kandidat, maka konteks yang diteruskan dapat dinyatakan sebagai:
+dan aksi dinilai dengan batas keyakinan atas
 \begin{equation}
-    C_{k'}(q)=\operatorname{Top}_{k'}
-    \bigl(C_k(q);s_{\mathrm{rank}}(q,\cdot)\bigr),\qquad k'\leq k.
-    \label{eq:reranking}
+    \mathrm{UCB}_t(a) = x_{t,a}^\top \hat{\theta}_t + \beta \sqrt{x_{t,a}^\top A_t^{-1} x_{t,a}}.
+    \label{eq:ucb}
 \end{equation}
-Notasi $\operatorname{Top}_{k'}$ di sini mengembalikan dokumen beserta urutannya menurut skor tertinggi. Setelah pemilihan dokumen, pengemasan konteks tetap dibatasi anggaran token yang tersedia. \textit{Re-ranker} tidak dapat memulihkan bukti yang sama sekali tidak masuk dalam $C_k(q)$.
+Suku pertama adalah taksiran imbalan; suku kedua membesar untuk arah konteks yang jarang diamati sehingga mendorong eksplorasi, dengan $\beta$ sebagai pengatur kadarnya. Kinerja diukur dengan \gls{regret} kumulatif, $\mathrm{Reg}_T = \sum_{t=1}^{T} \left( r_t(a_t^{\mathrm{opt}}) - r_t(a_t) \right)$, yaitu selisih terhadap kebijakan yang selalu memilih aksi terbaik \citep{lattimore2020bandit}. Batas \gls{regret} sublinier untuk \textit{bandit} linier diberikan oleh \citet{chu2011contextual} dan \citet{abbasi2011improved}. Jaminan tersebut berlaku untuk bentuk standar; modifikasi skor pada penelitian ini tidak diklaim mewarisinya dan dievaluasi secara empiris.
 
-Pada pendekatan \textit{cross-encoder}, pasangan kueri dan dokumen diproses bersama untuk menghasilkan skor relevansi. Pendekatan ini digunakan pada sistem pengambilan dan pemeringkatan seperti RocketQAv2 \citep{ren2021rocketqav2}. Sebaliknya, pemeringkatan \textit{listwise} berbasis model bahasa memproses beberapa kandidat dan menghasilkan urutan identitas dokumen \citep{sun2023rankgpt,ma2023lrl}. Keluaran urutan tersebut perlu diperiksa untuk mendeteksi identitas yang hilang, berulang, atau tidak termasuk kandidat.
+\section{Optimisasi Berkendala dan Pembaruan \textit{Primal-Dual}}
+Masalah memaksimalkan $f(a)$ dengan kendala $g_l(a) \le 0$ untuk $l = 1,\dots,L$ dapat ditulis melalui fungsi Lagrange
+\begin{equation}
+    \mathcal{L}(a, \mu) = f(a) - \sum_{l=1}^{L} \mu_l\, g_l(a), \qquad \mu_l \ge 0,
+    \label{eq:lagrange}
+\end{equation}
+dengan $\mu_l$ pengali yang berperan sebagai harga pelanggaran kendala ke-$l$ \citep{boyd2004convex}. Skema \gls{primaldual} bergantian memilih $a$ yang memaksimalkan $\mathcal{L}$ pada $\mu$ tetap, lalu menaikkan $\mu_l$ sebanding dengan pelanggaran yang terjadi dan menurunkannya ketika kendala longgar. Dalam model \textit{bandits with knapsacks}, gagasan serupa muncul sebagai harga bayangan sumber daya \citep{badanidiyuru2018bandits,agrawal2016linear}.
 
-Pemeringkatan lebih baik dapat membantu menempatkan bukti yang berguna dalam konteks terbatas. Temuan \textit{lost in the middle} menunjukkan bahwa posisi informasi memengaruhi pemanfaatan konteks panjang pada model dan tugas yang diuji \citep{liu2024lostmiddle}; temuan itu tidak membuktikan semua \gls{slm} memiliki pola kegagalan identik. Selain itu, dokumen dengan skor individual tinggi dapat redundan, sehingga relevansi individual berbeda dari kegunaan himpunan konteks \citep{lee2025setr}. Penambahan pemeringkatan juga memerlukan komputasi; manfaat terhadap keberhasilan agen harus dibandingkan dengan tambahan latensinya.
+\section{Sistem \textit{Multi-Agent}}
+Agen adalah entitas komputasi yang bertindak otonom dalam lingkungannya untuk memenuhi tujuan rancangannya, dan \gls{mas} adalah kumpulan agen yang berinteraksi melalui protokol tertentu \citep{wooldridge2009introduction}. Pada penelitian ini, keotonoman agen bersifat terbatas dan fungsional: setiap agen memiliki masukan, keluaran, dan keadaan internal sendiri (parameter model, matriks $A_t$, atau pengali $\mu_{l,t}$), serta berinteraksi melalui pesan berskema tetap. Tidak ada negosiasi berbahasa alami.
 
-\section{AI Agent dan Keberhasilan Alur Kerja}
-Agen berbasis model bahasa menggunakan model sebagai bagian pengendali untuk memilih tindakan dan berinteraksi dengan lingkungan melalui perangkat eksternal \citep{wang2024agentsurvey}. Pemanggilan perangkat mencakup penentuan perangkat yang dipakai, argumen, dan penggunaan hasilnya untuk keputusan berikutnya, sebagaimana diteliti pada Toolformer \citep{schick2023toolformer}. TinyAgent menunjukkan penerapan adaptasi model kecil dan pengambilan deskripsi perangkat untuk tugas pemanggilan fungsi pada lingkungan yang ditelitinya \citep{erdogan2024tinyagent}.
-
-Satu episode tugas terdiri atas instruksi awal, pengamatan keadaan, pemilihan tindakan, pemeriksaan argumen, eksekusi perangkat, pembacaan hasil, dan penghentian ketika kriteria tugas terpenuhi atau batas eksekusi tercapai. Rangkaian itu dapat menghasilkan teks yang tampak benar tetapi tindakan yang gagal, misalnya nama perangkat tepat namun argumen salah, atau panggilan berhasil tetapi keadaan akhir belum memenuhi tujuan. Karena itu, keberhasilan alur kerja perlu ditentukan dari keadaan akhir yang teramati dan aturan penilaian yang ditetapkan sebelum pengujian. Kualitas jawaban teks merupakan ukuran pendukung, bukan pengganti keberhasilan eksekusi.
-
-Dalam sistem usulan, LoRA ditujukan untuk adaptasi perilaku keluaran terhadap tugas, RAG untuk memasok informasi eksternal, dan \textit{re-ranking} untuk memilih serta mengurutkan konteks kandidat. Ketiganya bekerja pada bagian berbeda dari proses agen. Dampak gabungannya merupakan pertanyaan empiris; keberadaan komponen tersebut saja belum membuktikan peningkatan atau sinergi.
-
-\section{Otomatisasi Alur Kerja dan n8n}
-n8n merupakan platform otomatisasi alur kerja dengan penyusunan \textit{node} visual dan dukungan \textit{self-hosting}. Dokumentasi resminya menyediakan pilihan penerapan pada infrastruktur sendiri.\footnote{Dokumentasi resmi: \url{https://docs.n8n.io/hosting/}, diakses 8 Oktober 2026.} Kode n8n tersedia dengan model lisensi \textit{fair-code}/\textit{source-available}.\footnote{Penjelasan penyedia: \url{https://blog.n8n.io/announcing-new-sustainable-use-license/}, diakses 8 Oktober 2026.}
-
-Dalam penelitian ini, n8n menjadi lingkungan orkestrasi untuk meneruskan instruksi, memanggil layanan model dan perangkat, serta mencatat hasil eksekusi. Kemampuan \textit{self-hosting} mendukung pengendalian lokasi pemrosesan, tetapi pemanggilan layanan eksternal tetap dapat mengirimkan data keluar. Karena itu, batas komponen lokal dan eksternal harus dinyatakan dalam konfigurasi eksperimen. Ekspor alur kerja, versi platform, konfigurasi perangkat, dan pencatatan eksekusi diperlukan agar hasil dapat ditelusuri.
+\section{Evaluasi \textit{Offline}}
+Evaluasi peramalan yang sahih menuntut data uji yang lebih baru daripada data latih, dengan titik asal yang digulirkan agar kinerja tidak bergantung pada satu potongan waktu \citep{tashman2000out}. Untuk kebijakan \textit{bandit}, metode \textit{replay} memberikan taksiran tidak bias bila log dikumpulkan secara acak seragam \citep{li2011unbiased}, dan penaksir \textit{doubly robust} menggabungkan model imbalan dengan pembobotan kecenderungan untuk log yang tidak acak \citep{dudik2011doubly}. Ketika peluang pemilihan aksi pada log tidak tercatat, pilihan yang tersisa adalah simulasi berbasis model respons, dengan konsekuensi bahwa hasil evaluasi hanya sebaik model tersebut.
 
 \section{Justifikasi Pemilihan Pendekatan}
-\subsection{Pemilihan LoRA}
-LoRA dipilih sebagai teknik adaptasi utama karena membatasi parameter yang dilatih dan dapat digabungkan ke bobot dasar pada penerapan yang mendukungnya \citep{hu2022lora}. Tabel \ref{tab:justif-lora} merangkum perbedaan mekanisme; tabel tersebut bukan hasil pengukuran komparatif penelitian ini. Kajian \gls{peft} juga menunjukkan bahwa tidak ada satu metode yang selalu unggul pada seluruh tugas \citep{ding2023delta}.
-\begin{table}[H]
-\centering
-\caption{Pertimbangan Mekanisme Adaptasi Model}
-\label{tab:justif-lora}
-\begin{tabular}{p{0.22\linewidth}p{0.32\linewidth}p{0.34\linewidth}}
-\toprule
-\textbf{Pendekatan} & \textbf{Bagian yang dilatih} & \textbf{Pertimbangan penerapan} \\
-\midrule
-\textit{Full fine-tuning} & Seluruh parameter model & Penyimpanan gradien dan keadaan pengoptimal lebih besar \\
-\textit{Adapter} & Modul tambahan & Modul tetap dijalankan saat inferensi \\
-\textit{Prompt/prefix tuning} & Representasi prompt atau prefiks & Memengaruhi panjang konteks atau keadaan perhatian \\
-LoRA & Matriks adaptasi berperingkat rendah & Dapat digabungkan ke bobot dasar \\
-QLoRA & Adaptor LoRA; bobot dasar 4-bit dibekukan & Mengurangi memori pelatihan; latensi bergantung implementasi \\
-\bottomrule
-\end{tabular}
-\end{table}
-Perbandingan mekanisme mengacu pada \citet{ding2023delta,hu2022lora,dettmers2023qlora}. Apabila QLoRA dipakai karena keterbatasan memori, presisi dan mesin inferensi harus dikendalikan agar pengaruh kuantisasi tidak tertukar dengan pengaruh adaptasi.
-
-\subsection{Pemilihan RAG dan Re-ranking}
-RAG dipilih karena pengetahuan dokumen dapat diperbarui melalui indeks tanpa perubahan bobot model. \citet{ovadia2024ftrag} melaporkan keunggulan RAG dibandingkan \textit{unsupervised fine-tuning} untuk injeksi pengetahuan pada konfigurasi yang mereka uji. Hasil tersebut mendukung pemisahan fungsi adaptasi perilaku dan akses pengetahuan, tetapi tidak menetapkan RAG selalu lebih unggul dalam semua tugas agen.
-
-Memasukkan seluruh dokumen ke konteks langsung merupakan alternatif ketika ukuran korpus dan kapasitas konteks memungkinkan. RAG menyeleksi konteks sebelum generasi, sedangkan \textit{re-ranking} menambahkan penilaian lanjutan atas kandidat. Pilihan ini membawa risiko kehilangan bukti pada pengambilan awal dan tambahan latensi pemeringkatan. Dengan demikian, alasan penggunaan RAG dan \textit{re-ranking} diuji melalui ablasi yang membandingkan keberhasilan tugas, kualitas konteks, dan efisiensi, tanpa menetapkan tingkat halusinasi tertentu sebelum eksperimen.
-
-\subsection{Pemilihan n8n}
-n8n dipilih sebagai lingkungan rekayasa karena alur visual, dukungan layanan yang dapat dijalankan sendiri, dan kemampuan menyimpan konfigurasi alur kerja sesuai kebutuhan pengujian. Pemilihan ini merupakan keputusan implementasi, bukan klaim bahwa n8n secara ilmiah lebih akurat daripada kerangka agen lainnya. Platform dan logika eksekusinya dibuat tetap antarkonfigurasi agar perbedaan hasil terutama dapat dianalisis terhadap perlakuan model dan pengambilan konteks.
+Pemilihan \gls{ensemble} lintas keluarga bertumpu pada bukti bahwa kombinasi peramalan lebih tangguh daripada model tunggal \citep{wang2023forecast,makridakis2020m4} dan pada sifat data donasi yang memuat musiman kuat sekaligus fitur perilaku. \gls{linucb} dipilih karena tiga alasan praktis: pembaruannya berbentuk tertutup dan murah, skornya dapat diuraikan menjadi taksiran imbalan dan bonus eksplorasi sehingga mudah diaudit, dan bentuk liniernya memudahkan penambahan suku penalti. Penalti lunak dengan pengali adaptif dipilih karena kendala operasional pulih tiap periode dan batasnya dapat berubah mengikuti jadwal tim. Jalur keputusan tanpa \gls{llm} dipilih agar setiap angka pada keluaran berasal dari perhitungan yang dapat direproduksi \citep{ji2023survey}.
